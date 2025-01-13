@@ -27,6 +27,8 @@ body {
     flex: 0 0 50px;
     width: 100%;
     display: inline-flex;
+    position: absolute;
+    z-index: 9;
 }
 
 .opus_major_logo {
@@ -73,4 +75,9 @@ header .nav-header .nav-link:hover {
     right: 2vh;
     position: absolute;
     top: 3vh;
+}
+
+/* Homepage */
+.homepage_display{
+    height: 100vh;
 }
