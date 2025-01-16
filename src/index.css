@@ -10,11 +10,12 @@ body {
     display: flex;
     flex-direction: column;
     position: fixed;
-    background-image: url('../public/assets/images/background.webp');
+    background: #000;
+    /* background-image: url('../public/assets/images/background.webp'); 
     background-repeat: no-repeat;
     background-size: cover;
     background-position: center;
-    background-attachment: fixed;
+    background-attachment: fixed; */
 }
 
 /* 

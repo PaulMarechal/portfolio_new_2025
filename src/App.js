@@ -1,9 +1,10 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useRef } from 'react';
 import { BrowserRouter as Router, Routes, Route, NavLink } from 'react-router-dom';
 import * as THREE from 'three'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { Image, Environment, ScrollControls, useScroll, useTexture } from '@react-three/drei'
+import { Image, Environment, ScrollControls, useScroll, useTexture, Sparkles } from '@react-three/drei'
 import { easing } from 'maath'
+import { Text } from '@react-three/drei';
 import UserList from './components/UserList';
 import UserForm from './components/UserForm';
 import UserChart from './components/UserChart';
@@ -21,40 +22,143 @@ function App() {
         useFrame((state, delta) => {
             ref.current.rotation.y = -scroll.offset * (Math.PI * 2)
             state.events.update()
-            easing.damp3(state.camera.position, [-state.pointer.x * 2, state.pointer.y + 1.5, 10], 0.3, delta)
+            easing.damp3(state.camera.position, [-state.pointer.x * 2, state.pointer.y , 10], 0.3, delta)
             state.camera.lookAt(0, 0, 0)
         })
         return <group ref={ref} {...props} />
     }
   
     function Carousel({ radius = 1.4, count = 8 }) {
-        return Array.from({ length: count }, (_, i) => (
-            <Card
-                key={i}
-                url={`/assets/images/carousel/img${Math.floor(i % 10) + 1}_.jpg`}
-                position={[Math.sin((i / count) * Math.PI * 2) * radius, 0, Math.cos((i / count) * Math.PI * 2) * radius]}
-                rotation={[0, Math.PI + (i / count) * Math.PI * 2, 0]}
-            />
-        ))
+        const cards = [
+            { url: '/assets/images/carousel/aerobay_home.webp', title: 'Aerobay', description: 'Description 1' },
+            { url: '/assets/images/carousel/cv.webp', title: 'CV', description: 'Description 2' },
+            { url: '/assets/images/carousel/portfolio_old.webp', title: 'Portfolio - 2022', description: 'Description 3' },
+            { url: '/assets/images/carousel/devxr_classic.webp', title: 'DevXR ( classique )', description: 'Description 4' },
+            { url: '/assets/images/carousel/devxr_immersif.webp', title: 'DevXR ( immersif )', description: 'Description 5' },
+            { url: '/assets/images/carousel/catacombes.webp', title: 'Catacombes', description: 'Description 6' },
+            { url: '/assets/images/carousel/sophiemarechal_avocat.webp', title: 'Sophie Marechal', description: 'Description 7' },
+            { url: '/assets/images/carousel/portfolio_home.webp', title: 'Portfolio', description: 'Description 8' },
+        ];
+    
+        return cards.map((card, i) => {
+            const angle = (i / count) * Math.PI * 2;
+            const position = [
+                Math.sin(angle) * radius,
+                0,
+                Math.cos(angle) * radius,
+            ];
+    
+            return (
+                <Card
+                    key={i}
+                    url={card.url}
+                    title={card.title}
+                    description={card.description}
+                    position={position}
+                    rotation={[0, Math.PI + angle, 0]}
+                />
+            );
+        });
     }
-  
-    function Card({ url, ...props }) {
-        const ref = useRef()
-        const [hovered, hover] = useState(false)
-        const pointerOver = (e) => (e.stopPropagation(), hover(true))
-        const pointerOut = () => hover(false)
+    
+
+    function Card({ url, title = "Titre", description = "Description", ...props }) {
+        const ref = useRef();
+        const ref_img = useRef();
+
+        const [hovered, hover] = useState(false);
+    
+        const pointerOver = (e) => {
+            e.stopPropagation();
+            hover(true);
+    
+
+            // Afficher les informations de la carte dans la console
+            if (ref.current) {
+                console.log('Hovered Card Info:', {
+                    position: ref.current.position,
+                    rotation: ref.current.rotation,
+                    scale: ref.current.scale,
+                    url: url,
+                });
+            }
+        };
+
+    
+        const pointerOut = () => hover(false);
+    
         useFrame((state, delta) => {
-            easing.damp3(ref.current.scale, hovered ? 1.15 : 1, 0.1, delta)
-            easing.damp(ref.current.material, 'radius', hovered ? 0.25 : 0.1, 0.2, delta)
-            easing.damp(ref.current.material, 'zoom', hovered ? 1 : 1.5, 0.2, delta)
-        })
-    return (
-        <Image ref={ref} url={url} transparent side={THREE.DoubleSide} onPointerOver={pointerOver} onPointerOut={pointerOut} {...props}>
-            <bentPlaneGeometry args={[0.1, 1, 1, 20, 20]} />
-        </Image>
-    )
-  }
-  
+            // Animations
+            easing.damp3(ref.current.scale, hovered ? [1.15, 1.15, 1.15] : [1, 1, 1], 0.1, delta);
+
+            easing.damp3(ref.current.scale, hovered ? 1.15 : 1, 0.1, delta);
+            
+            easing.damp(ref_img.current.material, 'radius', hovered ? 0.15 : 0.05, 0.2, delta);
+            easing.damp(ref_img.current.material, 'zoom', hovered ? 1 : 1.5, 0.2, delta);
+            easing.damp(ref.current.rotation, 'z', hovered ? 0 : 0, 0.1, delta);
+            easing.damp(ref.current.rotation, 'x', hovered ? 0 : 0, 0.1, delta);
+        });
+    
+        return (
+            <group ref={ref} {...props}>
+                {/* Carte */}
+                <Image
+                    url={url}
+                    transparent
+                    side={THREE.DoubleSide}
+                    onPointerOver={pointerOver}
+                    onPointerOut={pointerOut}
+                    ref={ref_img}
+                    onUpdate={(self) => {
+                        if (self.material && self.material.map) {
+                            // Appliquer une rotation de la texture
+                            self.material.map.center.set(0.5, 0.5); // Centre de la texture pour pivoter correctement
+                            self.material.map.rotation = Math.PI;   // Rotation de 180°
+                            self.material.map.flipY = true;        // Désactive le flipY par défaut
+                            
+                            self.material.map.needsUpdate = true;   // Indique que la texture a changé
+                        }
+                    }}
+                >
+                    <bentPlaneGeometry args={[0.1, 1, 1, 20, 20]} />
+                </Image>
+    
+                {/* Texte (affiché uniquement au survol) */}
+                {hovered && (
+                    <group rotation={[0, Math.PI, 0]}>
+                        {/* Fond noir pour le texte */}
+                        <mesh position={[0, 1.2, 0]}>
+                            <planeGeometry args={[2, 0.5]} />
+                            <meshBasicMaterial color="black" opacity={0.7} transparent />
+                        </mesh>
+    
+                        {/* Titre */}
+                        <Text
+                            fontSize={0.1}
+                            color="white"
+                            anchorX="center"
+                            anchorY="middle"
+                            position={[0, 0.3, 0.15]}
+                        >
+                            {title}
+                        </Text>
+    
+                        {/* Description */}
+                        <Text
+                            fontSize={0.05}
+                            color="gray"
+                            anchorX="center"
+                            anchorY="middle"
+                            position={[0, 0.1, 0.15]}
+                        >
+                            {description}
+                        </Text>
+                    </group>
+                )}
+            </group>
+        );
+    }
+    
     function Banner(props) {
         const ref = useRef()
         const texture = useTexture('/assets/images/carousel/work_.png')
@@ -65,10 +169,10 @@ function App() {
             ref.current.material.map.offset.x += delta / 2
         })
         return (
-        <mesh ref={ref} {...props}>
-            <cylinderGeometry args={[1.6, 1.6, 0.14, 128, 16, true]} />
-            <meshSineMaterial map={texture} map-anisotropy={16} map-repeat={[30, 1]} side={THREE.DoubleSide} toneMapped={false} />
-        </mesh>
+            <mesh ref={ref} {...props}>
+                <cylinderGeometry args={[1.6, 1.6, 0.14, 128, 16, true]} />
+                <meshSineMaterial map={texture} map-anisotropy={16} map-repeat={[30, 1]} side={THREE.DoubleSide} toneMapped={false} />
+            </mesh>
         )
     }
   
@@ -127,15 +231,16 @@ function App() {
                             element={
                                 <div className="homepage_display">
                                     
-                                    <Canvas camera={{ position: [0, 0, 100], fov: 15 }}>
-                                        <fog attach="fog" args={['#a79', 8.5, 12]} />
+                                    <Canvas camera={{ position: [0, 0, 40], fov: 10 }}>
+                                        <fog attach="fog" args={['#000000', 5, 15]} />
                                         <ScrollControls pages={4} infinite>
                                             <Rig rotation={[0, 0, 0.15]}>
                                                 <Carousel />
                                             </Rig>
-                                            <Banner position={[0, -0.15, 0]} />
+                                            {/* <Banner position={[0, -0.15, 0]} /> */}
                                         </ScrollControls>
-                                        <Environment preset="dawn" background blur={0.5} />
+                                        <Environment preset="dawn" blur={0.5} />
+                                        <Sparkles count={300} scale={5} size={6} speed={0.4} />
                                     </Canvas>
 
                                 </div>
