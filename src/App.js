@@ -22,13 +22,13 @@ function App() {
         useFrame((state, delta) => {
             ref.current.rotation.y = -scroll.offset * (Math.PI * 2)
             state.events.update()
-            easing.damp3(state.camera.position, [-state.pointer.x * 2, state.pointer.y , 9], 0.3, delta)
+            easing.damp3(state.camera.position, [-state.pointer.x * 2, state.pointer.y , 16], 0.3, delta)
             state.camera.lookAt(0, 0, 0)
         })
         return <group ref={ref} {...props} />
     }
   
-    function Carousel({ radius = 2.2, count = 8 }) {
+    function Carousel({ radius = 3.7, count = 8 }) {
         const cards = [
             { url: '/assets/images/carousel/aerobay_home.webp', title: 'Aerobay', description: 'Description 1' },
             { url: '/assets/images/carousel/cv.webp', title: 'CV', description: 'Description 2' },
@@ -88,11 +88,11 @@ function App() {
     
         useFrame((state, delta) => {
             // Animations
-            easing.damp3(ref.current.scale, hovered ? [1.8, 1.15, 1] : [1.5, 1, 1], 0.1, delta); 
+            easing.damp3(ref.current.scale, hovered ? [1.2, 1.2, 1] : [1, 1, 1], 0.1, delta); 
             // easing.damp3(ref.current.scale, hovered ? 1.15 : 1, 0.1, delta);
 
             easing.damp(ref_img.current.material, 'radius', hovered ? 0.01 : 0.03, 0.2, delta);
-            easing.damp(ref_img.current.material, 'zoom', hovered ? 1 : 1.1, 0.2, delta);
+            // easing.damp(ref_img.current.material, 'zoom', hovered ? 1 : 1.1, 0.2, delta);
             easing.damp(ref.current.rotation, 'z', hovered ? 0 : 0, 0.1, delta);
             easing.damp(ref.current.rotation, 'x', hovered ? 0 : 0, 0.1, delta);
         });
@@ -118,7 +118,7 @@ function App() {
                         }
                     }}
                 >
-                    <bentPlaneGeometry args={[0.1, 1, 1, 20, 20]} />
+                    <bentPlaneGeometry args={[0.2, 2.9, 1.5, 20, 20]} />
                 </Image>
     
                 {/* Texte (affiché uniquement au survol) */}
