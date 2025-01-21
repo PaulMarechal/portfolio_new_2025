@@ -28,7 +28,7 @@ function App() {
         return <group ref={ref} {...props} />
     }
   
-    function Carousel({ radius = 1.8, count = 8 }) {
+    function Carousel({ radius = 2.2, count = 8 }) {
         const cards = [
             { url: '/assets/images/carousel/aerobay_home.webp', title: 'Aerobay', description: 'Description 1' },
             { url: '/assets/images/carousel/cv.webp', title: 'CV', description: 'Description 2' },
@@ -71,7 +71,6 @@ function App() {
         const pointerOver = (e) => {
             e.stopPropagation();
             hover(true);
-    
 
             // Afficher les informations de la carte dans la console
             if (ref.current) {
@@ -89,11 +88,11 @@ function App() {
     
         useFrame((state, delta) => {
             // Animations
-            easing.damp3(ref.current.scale, hovered ? [1.15, 1.15, 1.15] : [1, 1, 1], 0.1, delta);
-            easing.damp3(ref.current.scale, hovered ? 1.15 : 1, 0.1, delta);
+            easing.damp3(ref.current.scale, hovered ? [1.8, 1.15, 1] : [1.5, 1, 1], 0.1, delta); 
+            // easing.damp3(ref.current.scale, hovered ? 1.15 : 1, 0.1, delta);
 
-            easing.damp(ref_img.current.material, 'radius', hovered ? 0.15 : 0.05, 0.2, delta);
-            easing.damp(ref_img.current.material, 'zoom', hovered ? 1 : 1.5, 0.2, delta);
+            easing.damp(ref_img.current.material, 'radius', hovered ? 0.01 : 0.03, 0.2, delta);
+            easing.damp(ref_img.current.material, 'zoom', hovered ? 1 : 1.1, 0.2, delta);
             easing.damp(ref.current.rotation, 'z', hovered ? 0 : 0, 0.1, delta);
             easing.damp(ref.current.rotation, 'x', hovered ? 0 : 0, 0.1, delta);
         });
