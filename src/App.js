@@ -28,7 +28,7 @@ function App() {
         return <group ref={ref} {...props} />
     }
   
-    function Carousel({ radius = 3.7, count = 8 }) {
+    function Carousel({ radius = 4, count = 8 }) {
         const cards = [
             { url: '/assets/images/carousel/aerobay_home.webp', title: 'Aerobay', description: 'Description 1' },
             { url: '/assets/images/carousel/cv.webp', title: 'CV', description: 'Description 2' },
@@ -131,18 +131,18 @@ function App() {
                             color="white"
                             anchorX="center"
                             anchorY="middle"
-                            position={[0, 0.3, 0.15]}
+                            position={[0, 0.3, 0.4]}
                         >
                             {title}
                         </Text>
     
                         {/* Description */}
                         <Text
-                            fontSize={0.05}
+                            fontSize={0.07}
                             color="white"
                             anchorX="center"
                             anchorY="middle"
-                            position={[0, 0.1, 0.15]}
+                            position={[0, 0.1, 0.4]}
                         >
                             {description}
                         </Text>
