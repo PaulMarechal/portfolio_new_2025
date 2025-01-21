@@ -22,13 +22,13 @@ function App() {
         useFrame((state, delta) => {
             ref.current.rotation.y = -scroll.offset * (Math.PI * 2)
             state.events.update()
-            easing.damp3(state.camera.position, [-state.pointer.x * 2, state.pointer.y , 10], 0.3, delta)
+            easing.damp3(state.camera.position, [-state.pointer.x * 2, state.pointer.y , 9], 0.3, delta)
             state.camera.lookAt(0, 0, 0)
         })
         return <group ref={ref} {...props} />
     }
   
-    function Carousel({ radius = 1.4, count = 8 }) {
+    function Carousel({ radius = 1.8, count = 8 }) {
         const cards = [
             { url: '/assets/images/carousel/aerobay_home.webp', title: 'Aerobay', description: 'Description 1' },
             { url: '/assets/images/carousel/cv.webp', title: 'CV', description: 'Description 2' },
@@ -90,9 +90,8 @@ function App() {
         useFrame((state, delta) => {
             // Animations
             easing.damp3(ref.current.scale, hovered ? [1.15, 1.15, 1.15] : [1, 1, 1], 0.1, delta);
-
             easing.damp3(ref.current.scale, hovered ? 1.15 : 1, 0.1, delta);
-            
+
             easing.damp(ref_img.current.material, 'radius', hovered ? 0.15 : 0.05, 0.2, delta);
             easing.damp(ref_img.current.material, 'zoom', hovered ? 1 : 1.5, 0.2, delta);
             easing.damp(ref.current.rotation, 'z', hovered ? 0 : 0, 0.1, delta);
@@ -125,12 +124,7 @@ function App() {
     
                 {/* Texte (affiché uniquement au survol) */}
                 {hovered && (
-                    <group rotation={[0, Math.PI, 0]}>
-                        {/* Fond noir pour le texte */}
-                        <mesh position={[0, 1.2, 0]}>
-                            <planeGeometry args={[2, 0.5]} />
-                            <meshBasicMaterial color="black" opacity={0.7} transparent />
-                        </mesh>
+                    <group rotation={[0, Math.PI, 0]} >
     
                         {/* Titre */}
                         <Text
@@ -146,7 +140,7 @@ function App() {
                         {/* Description */}
                         <Text
                             fontSize={0.05}
-                            color="gray"
+                            color="white"
                             anchorX="center"
                             anchorY="middle"
                             position={[0, 0.1, 0.15]}
@@ -234,7 +228,7 @@ function App() {
                                     <Canvas camera={{ position: [0, 0, 40], fov: 10 }}>
                                         <fog attach="fog" args={['#000000', 5, 15]} />
                                         <ScrollControls pages={4} infinite>
-                                            <Rig rotation={[0, 0, 0.15]}>
+                                            <Rig rotation={[0, 0, 0]}>
                                                 <Carousel />
                                             </Rig>
                                             {/* <Banner position={[0, -0.15, 0]} /> */}
