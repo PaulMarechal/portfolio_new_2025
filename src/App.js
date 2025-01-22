@@ -226,7 +226,7 @@ function App() {
                                     
                                     <Canvas camera={{ position: [0, 0, 40], fov: 10 }}>
                                         <fog attach="fog" args={['#000000', 5, 15]} />
-                                        <ScrollControls pages={4} infinite>
+                                        <ScrollControls pages={5} damping={0.1} infinite>
                                             <Rig rotation={[0, 0, 0]}>
                                                 <Carousel />
                                             </Rig>
