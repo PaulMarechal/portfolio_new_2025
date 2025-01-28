@@ -23,7 +23,7 @@ function App() {
         const buffer = useFBO();
     
         useEffect(() => {
-            document.body.style.cursor = 'none';
+            // document.body.style.cursor = 'none';
     
             return () => {
                 document.body.style.cursor = 'auto';
@@ -114,7 +114,6 @@ function App() {
             );
         });
     }
-    
 
     function Card({ url, title = "Titre", description = "Description", ...props }) {
         const ref = useRef();
