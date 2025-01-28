@@ -18,6 +18,10 @@ body {
     background-attachment: fixed; */
 }
 
+*{
+    cursor: none;
+}
+
 /* 
  * Header 
 */
@@ -81,4 +85,8 @@ header .nav-header .nav-link:hover {
 /* Homepage */
 .homepage_display{
     height: 100vh;
+}
+
+.homepage_display div div div{
+    scrollbar-color: #ffffff00 #ffffff00;
 }

@@ -1,8 +1,8 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, NavLink } from 'react-router-dom';
 import * as THREE from 'three'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { Image, Environment, ScrollControls, useScroll, useTexture, Sparkles } from '@react-three/drei'
+import { Image, Environment, ScrollControls, useScroll, useTexture, Sparkles, MeshTransmissionMaterial, useGLTF, useFBO } from '@react-three/drei'
 import { easing } from 'maath'
 import { Text } from '@react-three/drei';
 import UserList from './components/UserList';
@@ -15,6 +15,60 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 
 
 function App() {
+
+    function CustomMouse({...props}) {
+        const ref = useRef();
+        const [hovered, setHovered] = useState(false);
+        const { nodes } = useGLTF('./assets/models/lens-transformed.glb');
+        const buffer = useFBO();
+    
+        useEffect(() => {
+            document.body.style.cursor = 'none';
+    
+            return () => {
+                document.body.style.cursor = 'auto';
+            };
+        }, []);
+    
+        useFrame(({ mouse, camera, delta }) => {
+            if (ref.current) {
+                const vector = new THREE.Vector3(mouse.x, mouse.y, 8);
+                vector.unproject(camera); 
+    
+                ref.current.position.x = vector.x * - 0.15;
+                ref.current.position.y = vector.y * 1.2;
+                ref.current.position.z = 8; 
+
+                // scale 
+                const targetScale = hovered ? [0.15, 0.15, 0.15] : [0.1, 0.1, 0.1];
+                easing.damp3(ref.current.scale, targetScale, 0.1, delta);
+            }
+        });
+    
+        return (
+            <>
+                <mesh
+                    ref={ref}
+                    scale={[0.2, 0.2, 0.2]}
+                    onPointerOver={() => setHovered(true)}
+                    onPointerOut={() => setHovered(false)}
+                    geometry={nodes.Cylinder.geometry}
+                    rotation-x={Math.PI / 2}
+                >
+                    <MeshTransmissionMaterial
+                        ior={1.4}
+                        thickness={1}
+                        anisotropy={0.2}
+                        transmission={1}
+                        envMapIntensity={2}
+                        distortion={0.3}
+                        distortionScale={0.2}
+                    />
+                </mesh>
+            </>
+        );
+    }
+    
 
     function Rig(props) {
         const ref = useRef()
@@ -72,7 +126,6 @@ function App() {
             e.stopPropagation();
             hover(true);
 
-            // Afficher les informations de la carte dans la console
             if (ref.current) {
                 console.log('Hovered Card Info:', {
                     position: ref.current.position,
@@ -104,6 +157,7 @@ function App() {
                     url={url}
                     transparent
                     side={THREE.DoubleSide}
+                    // side={THREE.BackSide}
                     onPointerOver={pointerOver}
                     onPointerOut={pointerOut}
                     ref={ref_img}
@@ -233,7 +287,8 @@ function App() {
                                             {/* <Banner position={[0, -0.15, 0]} /> */}
                                         </ScrollControls>
                                         <Environment preset="dawn" blur={0.5} />
-                                        <Sparkles count={300} scale={5} size={6} speed={0.4} />
+                                        <Sparkles count={300} scale={10} size={10} speed={0.4} />
+                                        <CustomMouse />
                                     </Canvas>
 
                                 </div>
