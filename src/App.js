@@ -35,7 +35,7 @@ function App() {
                 const vector = new THREE.Vector3(mouse.x, mouse.y, 8);
                 vector.unproject(camera); 
     
-                ref.current.position.x = vector.x * - 0.15;
+                ref.current.position.x = vector.x * - 0.18;
                 ref.current.position.y = vector.y * 1.2;
                 ref.current.position.z = 8; 
 
