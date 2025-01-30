@@ -2,9 +2,9 @@ import React, { useState, useRef, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, NavLink } from 'react-router-dom';
 import * as THREE from 'three'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { Image, Environment, ScrollControls, useScroll, useTexture, Sparkles, MeshTransmissionMaterial, useGLTF, useFBO } from '@react-three/drei'
+import { Image, Environment, ScrollControls, useScroll, useTexture, Sparkles, MeshTransmissionMaterial, useGLTF, useFBO, RoundedBox } from '@react-three/drei'
 import { easing } from 'maath'
-import { Text } from '@react-three/drei';
+import { Text, Html } from '@react-three/drei';
 import UserList from './components/UserList';
 import UserForm from './components/UserForm';
 import UserChart from './components/UserChart';
@@ -69,7 +69,6 @@ function App() {
         );
     }
     
-
     function Rig(props) {
         const ref = useRef()
         const scroll = useScroll()
@@ -84,14 +83,14 @@ function App() {
   
     function Carousel({ radius = 4, count = 8 }) {
         const cards = [
-            { url: '/assets/images/carousel/aerobay_home.webp', title: 'Aerobay', description: 'Description 1' },
-            { url: '/assets/images/carousel/cv.webp', title: 'CV', description: 'Description 2' },
-            { url: '/assets/images/carousel/portfolio_old.webp', title: 'Portfolio - 2022', description: 'Description 3' },
-            { url: '/assets/images/carousel/devxr_classic.webp', title: 'DevXR ( classique )', description: 'Description 4' },
-            { url: '/assets/images/carousel/devxr_immersif.webp', title: 'DevXR ( immersif )', description: 'Description 5' },
-            { url: '/assets/images/carousel/catacombes.webp', title: 'Catacombes', description: 'Description 6' },
-            { url: '/assets/images/carousel/sophiemarechal_avocat.webp', title: 'Sophie Marechal', description: 'Description 7' },
-            { url: '/assets/images/carousel/portfolio_home.webp', title: 'Portfolio', description: 'Description 8' },
+            { url: '/assets/images/carousel/aerobay_home.webp', title: 'Aerobay', description: 'Description 1', date: '', },
+            { url: '/assets/images/carousel/cv.webp', title: 'CV', description: 'Description 2', date: '' },
+            { url: '/assets/images/carousel/portfolio_old.webp', title: 'Portfolio', description: 'Description 3', date: '2022' },
+            { url: '/assets/images/carousel/devxr_classic.webp', title: 'DevXR', description: 'Classic', date: '' },
+            { url: '/assets/images/carousel/devxr_immersif.webp', title: 'DevXR', description: 'Immersif', date: '2024' },
+            { url: '/assets/images/carousel/catacombes.webp', title: 'Catacombes', description: 'Description 6', date: '2023' },
+            { url: '/assets/images/carousel/sophiemarechal_avocat.webp', title: 'Sophie Marechal', description: 'Description 7', date: '2024' },
+            { url: '/assets/images/carousel/portfolio_home.webp', title: 'Portfolio', description: 'Description 8', date: '' },
         ];
     
         return cards.map((card, i) => {
@@ -108,6 +107,7 @@ function App() {
                     url={card.url}
                     title={card.title}
                     description={card.description}
+                    date={card.date}
                     position={position}
                     rotation={[0, Math.PI + angle, 0]}
                 />
@@ -115,7 +115,7 @@ function App() {
         });
     }
 
-    function Card({ url, title = "Titre", description = "Description", ...props }) {
+    function Card({ url, title = "Titre", description = "Description", date, ...props }) {
         const ref = useRef();
         const ref_img = useRef();
 
@@ -176,28 +176,39 @@ function App() {
     
                 {/* Texte (affiché uniquement au survol) */}
                 {hovered && (
-                    <group rotation={[0, Math.PI, 0]} >
-    
+                    <group position={[-1, -0.7, 0]} rotation={[0, Math.PI, 0]}>
+                        {/* <RoundedBox position={[0, 0.35, 0.2]} args={[1, 1, 0.05]} radius={0.1}>
+                            <MeshTransmissionMaterial backside backsideThickness={5} thickness={2} />
+                        </RoundedBox> */}
                         {/* Titre */}
                         <Text
-                            fontSize={0.1}
-                            color="white"
-                            anchorX="center"
+                            fontSize={0.2}
+                            color="#a1a1a1"
+                            anchorX="right"
                             anchorY="middle"
-                            position={[0, 0.3, 0.4]}
+                            position={[0, 0.4, 2.1]}
                         >
                             {title}
                         </Text>
     
                         {/* Description */}
                         <Text
-                            fontSize={0.07}
-                            color="white"
-                            anchorX="center"
+                            fontSize={0.1}
+                            color="#a1a1a1"
+                            anchorX="right"
                             anchorY="middle"
-                            position={[0, 0.1, 0.4]}
+                            position={[0, 0.25, 2.1]}
                         >
                             {description}
+                        </Text>
+                        <Text
+                            fontSize={0.1}
+                            color="#a1a1a1"
+                            anchorX="right"
+                            anchorY="middle"
+                            position={[0, 0.15, 2.1]}
+                        >
+                            {date}
                         </Text>
                     </group>
                 )}
@@ -278,7 +289,7 @@ function App() {
                                 <div className="homepage_display">
                                     
                                     <Canvas camera={{ position: [0, 0, 40], fov: 10 }}>
-                                        <fog attach="fog" args={['#000000', 5, 15]} />
+                                        {/* <fog attach="fog" args={['#6b6b6b', 5, 15]} /> */}
                                         <ScrollControls pages={5} damping={0.1} infinite>
                                             <Rig rotation={[0, 0, 0]}>
                                                 <Carousel />
@@ -288,6 +299,7 @@ function App() {
                                         <Environment preset="dawn" blur={0.5} />
                                         <Sparkles count={300} scale={10} size={10} speed={0.4} />
                                         <CustomMouse />
+                                        <ambientLight intensity={5} />
                                     </Canvas>
 
                                 </div>
