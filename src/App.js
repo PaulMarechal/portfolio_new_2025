@@ -183,10 +183,10 @@ function App() {
                         {/* Titre */}
                         <Text
                             fontSize={0.2}
-                            color="#a1a1a1"
+                            color="#ffffff"
                             anchorX="right"
                             anchorY="middle"
-                            position={[0, 0.4, 2.1]}
+                            position={[1, -0.05, 1.5]}
                         >
                             {title}
                         </Text>
@@ -194,19 +194,19 @@ function App() {
                         {/* Description */}
                         <Text
                             fontSize={0.1}
-                            color="#a1a1a1"
+                            color="#ffffff"
                             anchorX="right"
                             anchorY="middle"
-                            position={[0, 0.25, 2.1]}
+                            position={[1, -0.25, 1.5]}
                         >
                             {description}
                         </Text>
                         <Text
                             fontSize={0.1}
-                            color="#a1a1a1"
+                            color="#ffffff"
                             anchorX="right"
                             anchorY="middle"
-                            position={[0, 0.15, 2.1]}
+                            position={[1, -0.35, 1.5]}
                         >
                             {date}
                         </Text>
@@ -288,7 +288,7 @@ function App() {
                             element={
                                 <div className="homepage_display">
                                     
-                                    <Canvas camera={{ position: [0, 0, 100], fov: 10 }}>
+                                    <Canvas camera={{ position: [0, 0, 100], fov: 16 }}>
                                         {/* <fog attach="fog" args={['#6b6b6b', 5, 15]} /> */}
                                         <ScrollControls pages={5} damping={0.1} infinite>
                                             <Rig rotation={[0, 0, 0]}>
