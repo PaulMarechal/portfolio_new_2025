@@ -288,7 +288,7 @@ function App() {
                             element={
                                 <div className="homepage_display">
                                     
-                                    <Canvas camera={{ position: [0, 0, 40], fov: 10 }}>
+                                    <Canvas camera={{ position: [0, 0, 100], fov: 10 }}>
                                         {/* <fog attach="fog" args={['#6b6b6b', 5, 15]} /> */}
                                         <ScrollControls pages={5} damping={0.1} infinite>
                                             <Rig rotation={[0, 0, 0]}>
@@ -297,7 +297,7 @@ function App() {
                                             {/* <Banner position={[0, -0.15, 0]} /> */}
                                         </ScrollControls>
                                         <Environment preset="dawn" blur={0.5} />
-                                        <Sparkles count={300} scale={10} size={10} speed={0.4} />
+                                        <Sparkles count={500} scale={25} size={10} speed={0.4} />
                                         <CustomMouse />
                                         <ambientLight intensity={5} />
                                     </Canvas>
