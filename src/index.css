@@ -87,3 +87,33 @@ header .nav-header .nav-link:hover {
 .homepage_display div div div{
     scrollbar-color: #000000 #ffffff00;
 }
+
+/* Logo header */
+.header_logo {
+    width: 21vh;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+}
+
+.logo div {
+    display: flex;
+    position: relative;
+}
+
+.logo div span {
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: opacity 0.4s ease-in-out, transform 0.4s ease-in-out;
+    position: relative;
+    display: none;
+}
+
+/* Seuls P et M visibles au départ */
+.logo div span:first-child {
+    opacity: 1;
+    transform: translateX(0);
+    display: inline-block;
+}

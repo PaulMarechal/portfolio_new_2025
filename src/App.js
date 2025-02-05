@@ -16,6 +16,46 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 
 function App() {
 
+    useEffect(() => {
+        const headerLogo = document.querySelector(".header_logo");
+
+        if (!headerLogo) return;
+
+        const handleMouseEnter = () => {
+            let spans = headerLogo.querySelectorAll(".logo div span:not(:first-child)");
+
+            spans.forEach((span, index) => {
+                setTimeout(() => {
+                    span.style.display = "inline-block";
+                    setTimeout(() => {
+                        span.style.opacity = "1";
+                        span.style.transform = "translateX(0)";
+                    }, 10);
+                }, index * 100);
+            });
+        };
+
+        const handleMouseLeave = () => {
+            let spans = headerLogo.querySelectorAll(".logo div span:not(:first-child)");
+
+            spans.forEach((span) => {
+                span.style.opacity = "0";
+                span.style.transform = "translateX(-20px)";
+                setTimeout(() => {
+                    span.style.display = "none";
+                }, 400);
+            });
+        };
+
+        headerLogo.addEventListener("mouseenter", handleMouseEnter);
+        headerLogo.addEventListener("mouseleave", handleMouseLeave);
+
+        return () => {
+            headerLogo.removeEventListener("mouseenter", handleMouseEnter);
+            headerLogo.removeEventListener("mouseleave", handleMouseLeave);
+        };
+    }, []);
+
     function CustomMouse({...props}) {
         const ref = useRef();
         const [hovered, setHovered] = useState(false);
@@ -241,13 +281,34 @@ function App() {
 
                 <header className="header">
 
-                    <img src="" alt="Test logo" />
+                    {/* <img src="" alt="Test logo" /> */}
+                    <div className="header_logo">
+                        <div className="logo">
+                            <div>
+                                <span>P</span>
+                                <span>A</span>
+                                <span>U</span>
+                                <span>L</span>
+                                <span>&nbsp;&nbsp;</span>
+                            </div>
+                            <div>
+                                <span>M</span>
+                                <span>A</span>
+                                <span>R</span>
+                                <span>E</span>
+                                <span>C</span>
+                                <span>H</span>
+                                <span>A</span>
+                                <span>L</span>
+                            </div>
+                        </div>
+                    </div>
 
                     <nav className="nav-header">
                         <NavLink to="/" className="nav-link"> Home </NavLink>
-                        <NavLink to="/users" className="nav-link"> User List </NavLink>
-                        <NavLink to="/add-user" className="nav-link"> Add User </NavLink>
-                        <NavLink to="/chart" className="nav-link"> User Chart </NavLink>
+                        <NavLink to="/users" className="nav-link">Projets</NavLink>
+                        <NavLink to="/add-user" className="nav-link">Expérience</NavLink>
+                        <NavLink to="/chart" className="nav-link">Contact</NavLink>
                     </nav>
                 </header>
 
