@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>DS N°8</title>
+    <link rel="icon" href="faviconds.ico" type="image/x-icon">
+    <link rel="stylesheet" href="styles.css" type="text/css">
+    <script type="text/javascript" src="./assets/config/config.en.js"></script>
+    <script type="text/javascript" src="./assets/config/config.es.js"></script>
+    <script type="text/javascript" src="./assets/config/config.fr.js"></script>
+    <script type="text/javascript" src="./assets/config/config.tr.js"></script>
+    <script type="text/javascript" src="./assets/config/config.it.js"></script>
+    <script type="text/javascript" src="./assets/config/config.de.js"></script>
+    <script type="text/javascript" src="./assets/config/config.el.js"></script>
+    <script language="javascript">
+        let lang;
+        let content;
+
+        const setLanguage = () => {
+            const language = navigator.languages[0].toLowerCase().split('-')[0];
+            const availableLangs = [`en`, `fr`, `es`, `el`, `tr`, `it`, `de`];
+
+            if (availableLangs.includes(language)) {
+            return language;
+            } else {
+            return `en`;
+            }
+        }
+
+        const setContent = () => {
+            lang = setLanguage();
+            const langConfigs = { en: configEn(), fr: configFr(), es: configEs(), el: configEl(), tr: configTr(), it: configIt(), de: configDe() };
+            const config = langConfigs[lang];
+
+            content = config;
+        }
+        setContent();
+    </script>
+</head>
+<body>
+    <div id="redirect-wrapper" class="hidden">
+        <div id="redirect-popup">
+            <div class="cta">
+                <span>Open the experience in Safari</span>
+                <img src="assets/logos/safari-icon.png" alt="safari-ios-icon" />
+            </div>
+            <button id="redirect-copy-link" onclick="copyToClipboard(window.location.href)">COPY THE LINK</button>
+        </div>
+    </div>
+    <div id="onboarding" class="onboardingscreen onboarding-en">
+        <button class="navButton" onclick="changeView(this.parentNode, `linkhub`, `DS7_OnboardingPassed`, `btn-Discover-More-clicked`)">
+            <img src="assets/en/buttons/start.png" alt="Start-the-experience" />
+        </button>
+    </div>
+    <div id="onboarding-ar" class=" onboardingscreen  onboarding-en hidden">
+        <button class="navButton"  onclick="changeView(this.parentNode, `ar-tutorial`, `DS7_ViewArTutorial`, `btn-Start-the-experience-clicked`)">
+            <img src="assets/en/buttons/start.png" alt="Start-the-experience" />
+        </button>
+    </div>
+    <div id="linkhub" class="hidden">
+        <a id="ar-view-link"    onclick="changeView(this.parentNode, `ar-tutorial`, `DS7_ViewArTutorial`, `btn-Start-the-experience-clicked`)" class="hub-link">ar</a>
+        <a id="brochure-link"   onclick="gtag('event', 'DS7_Brochure',  { event_label: 'DS7_Brochure' })"     href="https://www.dsautomobiles.fr/outils/demandez-une-brochure.html" class="hub-link separator">brochure</a>
+        <!-- <a id="configure-link"  onclick="gtag('event', 'DS7_Configure', { event_label: 'DS7_Configure' })"   href="https://store.dsautomobiles.fr/configurable" class="hub-link separator">configure</a> -->
+        <!-- <a id="test-drive-link" onclick="gtag('event', 'DS7_TestDrive', { event_label: 'DS7_TestDrive' })" href="https://www.dsautomobiles.fr/contact/demandez-un-essai.html" class="hub-link separator">test drive</a> -->
+    </div>
+    <div id="ar-tutorial" class="hidden">
+        <div id="tutorial-title">USER GUIDE</div>
+            <div id="tutorial-content">
+                <div id="first-step"  class="tutorial-part">
+                    <img src="assets/gifs/1.gif" class="tutorial-gif"/>
+                    <p class="tutorial-text">Pinch to increase or <br/>decrease the size</p>
+                </div>
+
+                <div id="second-step" class="tutorial-part hidden-part">
+                    <img src="assets/gifs/2.gif" class="tutorial-gif"/>
+                    <p class="tutorial-text">Hold and move your finger <br/>to rotate the vehicule</p>
+                </div>
+                
+                <div id="third-step"  class="tutorial-part hidden-part">
+                    <img src="assets/gifs/3.gif" class="tutorial-gif"/>
+                    <p class="tutorial-text">Click on this button to <br/>project the car in your <br/>environement</p>
+                </div>
+            </div>
+            <button id="continueToModelView" class="navButton" onclick="changeView(this.parentNode, 'modelViewer', 'DS7_StartArExperience', 'btn-Continue-clicked')">
+                <img src="assets/en/buttons/continue.png" />
+            </button>
+        </div>
+    </div>
+
+    <body>
+        <model-viewer 
+        id="modelViewer"
+        src="./assets/models/glb/D85_v4.glb" 
+        ios-src="./assets/models/usdz/D85_v4.usdz" 
+        ar="" 
+        ar-modes="quick-look" 
+        camera-controls="" 
+        environment-image="assets/background/cyclorama_hard_light_1k.hdr" 
+        poster="./assets/images/D85_poster.webp" 
+        shadow-intensity="1" 
+        disable-tap="" 
+        disable-pan="" 
+        tone-mapping="neutral" 
+        touch-action="pan-y" 
+        exposure="1" 
+        alt="A 3D model carousel for DS" 
+        interaction-prompt="none" 
+        interaction-policy="allow-when-focused" 
+        ar-scale="auto" 
+        camera-orbit="-56.62deg 71.91deg 1m" 
+        min-camera-orbit="auto auto 0.5m" 
+        max-camera-orbit="auto auto 5m" 
+        camera-target="0m 0m 0m" 
+        ar-status="not-presenting"
+        >
+            <button slot="ar-button" id="ar-button">
+                <img src="./assets/en/buttons/ar.png" alt="">
+            </button>
+    
+            <div id="ar-prompt">
+                <!-- <img src="../../assets/hand.png"> -->
+            </div>
+    
+            <button id="ar-failure">
+                AR is not tracking!
+            </button>
+
+            <div class="animation-container">
+                <div class="square"></div>
+                <div class="square"></div>
+                <div class="square"></div>
+            </div>
+      
+    
+            <div class="slider">
+                <div class="slides">
+                    <button class="slide selected" onclick="changeModel(this, 'D85_v4')" style="background-image: url('./assets/images/D85_poster.webp');"></button>
+                    <!--
+                    <button class="slide" onclick="changeModel(this, 'ds14')" style="background-image: url('./assets/images/DS7_poster.webp');"></button>
+                    <button class="slide" onclick="changeModel(this, 'D85_v4')" style="background-image: url('./assets/images/D85_poster.webp');"></button>
+                    <button class="slide" onclick="changeModel(this, 'D85_v4')" style="background-image: url('./assets/images/D85.png');"></button>
+                    <button class="slide" onclick="changeModel(this, 'D85_v4')" style="background-image: url('./assets/images/D85.png');"></button>
+                    <button class="slide" onclick="changeModel(this, 'ds14')" style="background-image: url('./assets/images/DS7_poster.webp');"></button>
+                    -->
+                </div>
+            </div>
+        </model-viewer>
+    <!-- model-viewer -->
+    <script>
+        dataLayer = [];
+    </script>
+    <!-- Google Tag Manager -->
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-WX25PNT');</script>
+    <!-- End Google Tag Manager -->
+
+    <!-- Google Tag Manager (noscript) -->
+    <noscript>
+        <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WX25PNT" height="0" width="0" style="display:none;visibility:hidden"></iframe>
+    </noscript>
+    <!-- End Google Tag Manager (noscript) -->
+
+    <!-- Global site tag (gtag.js) - Google Analytics -->
+    <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GDJDE5T8BL"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-GDJDE5T8BL');
+    </script>
+    <script>
+        // Hide AR button if not possible
+        /*document.addEventListener("DOMContentLoaded", () => {
+        const arButton = document.getElementById('ar-button');
+        const isARSupported = 'xr' in navigator && navigator.xr.isSessionSupported && navigator.xr.isSessionSupported('immersive-ar');
+        
+        if (!isARSupported && arButton) {
+            arButton.style.display = 'none';
+        }
+        }); */
+
+        /* Adjust model-viewer scren size */
+        const adjustModelViewerSize = () => {
+            const modelViewer = document.querySelector("model-viewer");
+            if (modelViewer) {
+                modelViewer.style.height = `${window.innerHeight}px`;
+                modelViewer.style.width = `${window.innerWidth}px`;
+            }
+        };
+  
+        window.addEventListener("resize", adjustModelViewerSize);
+        adjustModelViewerSize();
+
+        const translateXP = () => {
+            // translate onboarding
+            const onboarding = document.getElementById(`onboarding`);
+            const onboardingCTA = onboarding.querySelector(`img`);
+            onboarding.classList.remove(`onboarding-en`);
+            onboarding.classList.add(`onboarding-${lang}`);
+            onboardingCTA.src = onboardingCTA.src.replace(/en/, lang);
+        
+            const onboardingAR = document.getElementById(`onboarding-ar`);
+            const onboardingCTAAR = onboarding.querySelector(`img`);
+            onboardingAR.classList.remove(`onboarding-en`);
+            onboardingAR.classList.add(`onboarding-${lang}`);
+            onboardingCTAAR.src = onboardingCTAAR.src.replace(/en/, lang);
+
+            // translate Link hub
+            // const configure = document.getElementById(`configure-link`); -->
+            // const testDrive = document.getElementById(`test-drive-link`); -->
+            const arView = document.getElementById(`ar-view-link`);
+            const brochure = document.getElementById(`brochure-link`);
+
+            // configure.innerHTML = content.linkHub.configure.label;
+            // configure.href = content.linkHub.configure.link;
+            // testDrive.innerHTML = content.linkHub.testDrive.label;
+            // testDrive.href = content.linkHub.testDrive.link;
+            brochure.innerHTML = content.linkHub.brochure.label;
+            brochure.href = content.linkHub.brochure.link;
+            arView.innerHTML = content.linkHub.arView;
+
+            // translate tutorial
+            document.getElementById(`tutorial-title`).innerHTML = content.tutorial.title;
+            document.querySelector(`#first-step p`).innerHTML   = content.tutorial.part1;
+            document.querySelector(`#second-step p`).innerHTML  = content.tutorial.part2;
+            document.querySelector(`#third-step p`).innerHTML   = content.tutorial.part3;
+            const tutorialContinue = document.querySelector(`#continueToModelView img`);
+            tutorialContinue.src = tutorialContinue.src.replace(/en/, lang);
+        };
+
+        const changeView = (current, to, gtagEvent, gtagValue) => {
+
+            if (current.id === `ar-tutorial` && to === `modelViewer`) {
+                const modelViewer = document.getElementById("modelViewer");
+                modelViewer.classList.remove("none"); 
+                return openARView();
+            }
+            
+            const targetView = document.getElementById(to);
+            targetView.classList.remove(`hidden`);
+            current.classList.add(`hidden`);
+            
+            if (to === `ar-tutorial`) {
+                setTimeout(() => {
+                document.getElementById(`second-step`).classList.remove(`hidden-part`);
+                }, 1000);
+                setTimeout(() => {
+                document.getElementById(`third-step`).classList.remove(`hidden-part`);
+                }, 2000);
+            }
+            if (to === `linkhub`) {
+                history.pushState({}, ``, `?linkhub`);
+            }
+            if (to === `onboarding-ar`) {
+                // history.pushState({}, ``, `?onboarding-ar`);
+            }
+            if (gtagEvent.length > 0 && gtagValue.length > 0) {
+                gtag('event', gtagEvent, { event_label: gtagEvent });
+            }
+        };
+    
+
+        const isCriOS = () => {
+            if (navigator.userAgent.match('CriOS')) {
+                return true;
+            }
+            return false;
+        }
+
+        const isSafari = () => {
+            if (navigator.userAgent.match('Safari')) {
+                return true;
+            }
+            return false;
+        }
+
+        const isIOS = () => {
+            if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+                return true;
+            }
+            return false;
+        }
+
+        const openRedirectPopup = () => {
+        if (isCriOS() || (!isSafari() && isIOS() )) {
+            const redirectPopup = document.querySelector(".redirectPopup");
+            const onBoarding = document.querySelector("#onBoarding");
+            redirectPopup.classList.remove("none");
+            onBoarding.classList.add("disabledPage");
+        }
+    }
+
+    document.onload = translateXP();
+    openRedirectPopup();
+
+    const searchParams = new URLSearchParams(location.search);
+    const isLinkHub = false;
+    if (searchParams.get(`linkhub`) !== null) {
+        changeView(document.getElementById(`onboarding`), `linkhub`, ``, ``);
+    }
+    if (searchParams.get(`onboarding-ar`) !== null) {
+        changeView(document.getElementById(`onboarding`), `onboarding-ar`, ``, ``);
+    }
+
+
+    const iOS = () => {
+        return [
+            'iPad Simulator',
+            'iPhone Simulator',
+            'iPod Simulator',
+            'iPad',
+            'iPhone',
+            'iPod'
+        ].includes(navigator.platform)
+        // iPad on iOS 13 detection
+        || (navigator.userAgent.includes("Mac") && "ontouchend" in document);
+    }
+
+    /// HIDE BUTTONS DEPENDING ON DEVICE
+    /*
+    if (isIOS()) {
+        const buttons = document.querySelectorAll("#modelViewer > *:not(.ios-button)");
+        buttons.forEach((item) => {
+            item.classList.add("none"); 
+        });
+    } else {
+        const iosButton = document.querySelector("#modelViewer .ios-button");
+        iosButton.classList.add("none");
+    }
+    */
+
+    const copyToClipboard = (text) => {
+        navigator.clipboard.writeText(text)
+        .then(() => { console.log(`Link copied to clipboard`); })
+        .catch((err) => { console.log(`There was an error copying the text to clipboard`) });
+    };
+
+    const openARView = () => {
+        if (iOS() === true) {
+            document.getElementById(`ar-link`).click();
+        } else {
+            document.getElementById(`arBtn`).click();
+        }
+
+        setTimeout(() => {
+            changeView(document.getElementById(`ar-tutorial`), `linkhub`, `DS7_StartArExperience`, `btn-Discover-More-clicked`);
+        }, 500)
+    };
+
+    
+    const modelViewer = document.querySelector("model-viewer");
+    
+    // Cache les squares loaders
+    function hideSquares() {
+        const container = document.querySelector('.animation-container');
+        setTimeout(() => {
+            container.classList.add('hide-squares');
+        }, 0); 
+    }
+  
+    modelViewer.addEventListener('load', () => {
+        console.log("Le modèle est chargé");
+        hideSquares(); 
+    });
+  
+    // Chargement du model 
+    function changeModel(element, modelName) {
+        const base = "./assets/models/glb/" + modelName;
+        const modelViewer = document.querySelector("model-viewer");
+    
+        modelViewer.src = base + '.glb';
+        modelViewer.iosSrc = base + '.usdz';
+    
+        const slides = document.querySelectorAll(".slide");
+        slides.forEach((el) => {
+            el.classList.remove("selected");
+        });
+        element.classList.add("selected");
+    
+        const container = document.querySelector('.animation-container');
+        container.classList.remove('hide-squares'); 
+    }
+
+    // Gérer la taille dans le mode AR
+    modelViewer.addEventListener("load", () => {
+        modelViewer.setAttribute("scale", "0.2 0.2 0.2");
+    });
+    
+</script>
+</body>
+</html>

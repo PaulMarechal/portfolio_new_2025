@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, NavLink } from 'react-router-dom';
 import * as THREE from 'three'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { Image, Environment, ScrollControls, useScroll, useTexture, Sparkles, MeshTransmissionMaterial, useGLTF, useFBO, RoundedBox } from '@react-three/drei'
+import { Image, Environment, ScrollControls, useScroll, useTexture, Sparkles, MeshTransmissionMaterial, useGLTF, useFBO, RoundedBox, Trail } from '@react-three/drei'
 import { easing } from 'maath'
 import { Text, Html } from '@react-three/drei';
 import UserList from './components/UserList';
@@ -56,58 +56,122 @@ function App() {
         };
     }, []);
 
-    function CustomMouse({...props}) {
-        const ref = useRef();
-        const [hovered, setHovered] = useState(false);
-        const { nodes } = useGLTF('./assets/models/lens-transformed.glb');
-        const buffer = useFBO();
-    
-        useEffect(() => {
-            // document.body.style.cursor = 'none';
-    
-            return () => {
-                document.body.style.cursor = 'auto';
-            };
-        }, []);
-    
-        useFrame(({ mouse, camera, delta }) => {
-            if (ref.current) {
-                const vector = new THREE.Vector3(mouse.x, mouse.y, 8);
-                vector.unproject(camera); 
-    
-                ref.current.position.x = vector.x * - 0.18;
-                ref.current.position.y = vector.y * 1.2;
-                ref.current.position.z = 8; 
+ function CustomMouse({ ...props }) {
+  const ref = useRef()
+  const [hovered, setHovered] = useState(false)
+  const { nodes } = useGLTF('./assets/models/lens-transformed.glb')
+  const [trail, setTrail] = useState([])
+  const cloudTexture = useTexture('/assets/textures/cloud.png')
 
-                // scale 
-                const targetScale = hovered ? [0.15, 0.15, 0.15] : [0.1, 0.1, 0.1];
-                easing.damp3(ref.current.scale, targetScale, 0.1, delta);
-            }
-        });
-    
-        return (
-            <>
-                <mesh
-                    ref={ref}
-                    scale={[0.2, 0.2, 0.2]}
-                    onPointerOver={() => setHovered(true)}
-                    onPointerOut={() => setHovered(false)}
-                    geometry={nodes.Cylinder.geometry}
-                    rotation-x={Math.PI / 2}
-                >
-                    <MeshTransmissionMaterial
-                        ior={1.4}
-                        thickness={1}
-                        anisotropy={0.2}
-                        transmission={1}
-                        envMapIntensity={2}
-                        distortion={0.3}
-                        distortionScale={0.2}
-                    />
-                </mesh>
-            </>
-        );
+  useEffect(() => {
+    return () => {
+      document.body.style.cursor = 'auto'
     }
+  }, [])
+
+  useFrame(({ mouse, camera, delta }) => {
+    if (!ref.current) return
+
+    const vector = new THREE.Vector3(mouse.x, mouse.y, 0.5)
+    vector.unproject(camera)
+
+    const dir = vector.sub(camera.position).normalize()
+    const distance = (8 - camera.position.z) / dir.z
+    const pos = camera.position.clone().add(dir.multiplyScalar(distance))
+
+    easing.damp3(ref.current.position, pos, 0.15, delta)
+
+    const currentPos = ref.current.position.clone()
+    setTrail((prev) => {
+      const next = [...prev, currentPos]
+      return next.slice(-30)
+    })
+
+    const targetScale = hovered ? [0.15, 0.15, 0.15] : [0.1, 0.1, 0.1]
+    easing.damp3(ref.current.scale, targetScale, 0.1, delta)
+  })
+
+  return (
+    <>
+      {/* Lentille */}
+      <mesh
+        ref={ref}
+        scale={[0.2, 0.2, 0.2]}
+        onPointerOver={() => setHovered(true)}
+        onPointerOut={() => setHovered(false)}
+        geometry={nodes.Cylinder.geometry}
+        rotation-x={Math.PI / 2}
+        {...props}
+      >
+        <MeshTransmissionMaterial
+          ior={1.4}
+          thickness={1}
+          anisotropy={0.2}
+          transmission={1}
+          envMapIntensity={2}
+          distortion={0.3}
+          distortionScale={0.2}
+          chromaticAberration={0.08}
+          temporalDistortion={0.3}
+        />
+      </mesh>
+
+      {/* MIX TRAIL */}
+      {trail.map((pos, i) => {
+        const fade = (i + 1) / trail.length
+        const scale = 1 - i / trail.length
+        const jitter = () =>
+          new THREE.Vector3(
+            (Math.random() - 0.5) * 0.1,
+            (Math.random() - 0.5) * 0.1,
+            (Math.random() - 0.5) * 0.1
+          )
+
+        return (
+          <group key={i}>
+            {/* Sphère vaporeuse */}
+            {/* <mesh position={pos} scale={scale}>
+              <sphereGeometry args={[0.04, 6, 6]} />
+              <meshBasicMaterial
+                color="#a3cfff"
+                transparent
+                opacity={fade / 3}
+                depthWrite={false}
+              />
+            </mesh> */}
+
+            {/* Sprite flou */}
+            <sprite position={pos} scale={[0.3, 0.3, 0.3]}>
+              <spriteMaterial
+                map={cloudTexture}
+                color="#a3cfff"
+                transparent
+                opacity={fade / 2}
+                depthWrite={false}
+              />
+            </sprite>
+
+            {/* Particules dynamiques */}
+            
+            {[...Array(3)].map((_, j) => (
+              <mesh position={pos.clone().add(jitter())} key={j}>
+                <sphereGeometry args={[0.007, 6, 6]} />
+                <meshBasicMaterial
+                  color={`hsl(${200 + i * 2}, 100%, 75%)`}
+                  transparent
+                  opacity={fade / 2}
+                  depthWrite={false}
+                />
+              </mesh>
+            ))}
+          </group>
+        )
+      })}
+    </>
+  )
+}
+
+
     
     function Rig(props) {
         const ref = useRef()
