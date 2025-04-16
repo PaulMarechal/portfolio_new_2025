@@ -141,7 +141,7 @@ function App() {
             </mesh> */}
 
             {/* Sprite flou */}
-            <sprite position={pos} scale={[0.3, 0.3, 0.3]}>
+            {/* <sprite position={pos} scale={[0.3, 0.3, 0.3]}>
               <spriteMaterial
                 map={cloudTexture}
                 color="#a3cfff"
@@ -149,7 +149,7 @@ function App() {
                 opacity={fade / 2}
                 depthWrite={false}
               />
-            </sprite>
+            </sprite> */}
 
             {/* Particules dynamiques */}
             
