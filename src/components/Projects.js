@@ -61,9 +61,7 @@ function UserList() {
     <div className="container">
       <h1 className="title">Projets</h1>
       <p className="intro">
-        Unlock the art and science of interface development. This isn’t just about
-        pushing pixels or following documentation — it’s about mastering the
-        tools, understanding the nuances, and shaping experiences with intention.
+        Entre interfaces audacieuses, expériences immersives et technologies interactives, chaque projet est une vitrine de ce que le Web peut offrir de plus vivant. Du design pixel-perfect aux mondes 3D en réalité augmentée, voici un aperçu de mes explorations numériques.
       </p>
       <ul className="item-grid" ref={listRef}>
         {[...Array(7)].map((_, i) => (

@@ -3,12 +3,18 @@
 @layer normalize, base, demo;
 
 .container{
-    background: whitesmoke;
+    /* background: whitesmoke; */
     position: relative;
     height: 86vh!important;
     top: 9vh;
     border-radius: 30px;
     padding: 5vh!important;
+    background: rgb(255 255 255 / 87%);
+    box-shadow: 0px 0px 45px 8px rgb(161 161 161 / 37%);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur( 4px );
+    /* border-radius: 10px; */
+    border: 1px solid rgba(255, 255, 255, 0.18);
 }
 
 @layer demo {
@@ -178,7 +184,7 @@
 
   li {
     /* outline: 4px dashed canvasText; */
-    background: light-dark(#e6e6e6, #000000);
+    background: light-dark(#ffffff, #000000);
     position: relative;
     overflow: hidden;
     min-width: var(--base);
@@ -248,12 +254,12 @@
     --size: 45px;
     --line: color-mix(in hsl, canvasText, transparent 70%);
     content: '';
-    height: 86vh;
-    width: 69%;
+    height: 85vh;
+    width: 100%;
     position: fixed;
     background: linear-gradient(90deg, var(--line) 1px, transparent 1px var(--size)) 50% 50% / var(--size) var(--size), linear-gradient(var(--line) 1px, transparent 1px var(--size)) 50% 50% / var(--size) var(--size);
     mask: linear-gradient(-20deg, transparent 50%, white);
-    top: 9vh;
+    top: 0vh;
     transform-style: flat;
     pointer-events: none;
     z-index: -1;

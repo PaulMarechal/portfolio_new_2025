@@ -5,7 +5,7 @@ import { Canvas, useFrame } from '@react-three/fiber'
 import { Image, Environment, ScrollControls, useScroll, useTexture, Sparkles, MeshTransmissionMaterial, useGLTF, useFBO, RoundedBox, Trail } from '@react-three/drei'
 import { easing } from 'maath'
 import { Text, Html } from '@react-three/drei';
-import UserList from './components/UserList';
+import Projects from './components/Projects';
 import UserForm from './components/UserForm';
 import UserChart from './components/UserChart';
 import './util.js'
@@ -370,7 +370,7 @@ function App() {
 
                     <nav className="nav-header">
                         <NavLink to="/" className="nav-link"> Home </NavLink>
-                        <NavLink to="/users" className="nav-link">Projets</NavLink>
+                        <NavLink to="/projets" className="nav-link">Projets</NavLink>
                         <NavLink to="/add-user" className="nav-link">Expérience</NavLink>
                         <NavLink to="/chart" className="nav-link">Contact</NavLink>
                     </nav>
@@ -379,11 +379,11 @@ function App() {
                 <main className="main_content">
                     <Routes>
                         <Route
-                            path="/users"
+                            path="/projets"
                             element={
                                 <div className="display_charts">
                                     <div className="user-chart-container">
-                                        <UserList />
+                                        <Projects />
                                     </div>
                                 </div>
                             }
