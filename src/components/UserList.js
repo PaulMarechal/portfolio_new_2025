@@ -72,13 +72,13 @@ function UserList() {
               <h3>{['AeroBay', 'Catacombes', 'DS N°8', 'Maître Maréchal', 'Site 3D', 'DevXR', 'Cartes AR'][i]}</h3>
               <p>
                 {[
-                  'Gain the confidence to build anything you envision, transforming motion, interaction, and design principles into second nature.',
-                  'Master CSS animations from your very first set of @keyframes right through to things no one else ever teaches you.',
-                  'Shaders on a budget. Learn how to use noise to your advantage whilst making flames and stickers.',
-                  'Take your users on a journey with the joy of tasteful scroll animation. You might not even need JavaScript.',
-                  'Grasp how to tame the pixel playground and when to do so. Whilst building with "Performance Driven Development".',
-                  'Do you really need a library for that? Sometimes stepping back and rethinking the problem yields a nifty solution.',
-                  'It\'s not all just easings and compositions. Time plays a crucial part in various UI patterns that might not seem obvious at first.',
+                    "Refonte complète du front-end d’AeroBay, une plateforme B2B dédiée à l’aviation. Repenser l’expérience utilisateur tout en intégrant de nouvelles fonctionnalités métiers (gestion d’abonnements, espace utilisateur, recherches intelligentes). Design modernisé, performance optimisée, ajout de nombreuses fonctionnalités métier. Un projet structurant en collaboration avec une équipe back-end, dans un contexte professionnel exigeant pour un résultat à la fois performant et ergonomique.",
+                    "Création d’une expérience immersive en WebXR pour explorer les catacombes interdites de Paris. Ce projet propose une plongée interactive dans l’histoire souterraine à travers une visite en 3D directement accessible depuis un navigateur moderne. Sur mobile, les salles prennent vie en réalité augmentée, et avec un casque immersif comme l’Oculus Quest 2, l’utilisateur peut s’immerger entièrement dans cet environnement mystérieux et chargé d’histoire.", 
+                    "Collaboration sur le site de lancement du nouveau SUV électrique de la gamme DS Automobiles. J’ai conçu l’ensemble de la section dédiée à la présentation interactive du véhicule en 3D, avec une expérience en réalité augmentée accessible directement depuis un smartphone (compatible iOS et Android). Une mise en valeur immersive d’un design avant-gardiste et des innovations technologiques de la marque.",
+                    "Développement d’un site vitrine pour une avocate spécialisée. L’objectif : transmettre professionnalisme et confiance avec un design sobre, élégant et responsive. Intégration d’animations douces et de composants pour faciliter la prise de rendez-vous. L’objectif : inspirer confiance et faciliter la prise de contact.", 
+                    "Conception d’un site expérimental entièrement en 3D utilisant Three.js. Navigation fluide entre différentes scènes, jeux de lumières, textures PBR et interactions en temps réel. Ce projet met en valeur la capacité à combiner performance, design et innovation technologique dans un environnement web.", 
+                    "DevXR est la structure que j’ai fondée pour regrouper mes projets en WebXR. Le site présente à la fois des démos techniques, des expérimentations immersives et des cas d’usage concrets, le tout accessible directement depuis un navigateur. L’objectif : montrer aux entreprises et au grand public tout le potentiel de la réalité virtuelle, augmentée et mixte sur le web, sans application à installer. Démos immersives, tests techniques, proof-of-concepts… Un terrain d’expérimentation pour montrer les capacités du XR directement dans le navigateur.",
+                    "Développement d’un système de cartes augmentées interactives. En scannant une carte via un smartphone, une animation 3D personnalisée se déclenche en réalité augmentée sur la carte. Idéal pour des projets de gamification, d’éducation ou de communication innovante. Projet mêlant design, tech et accessibilité pour des expériences enrichies."
                 ][i]}
               </p>
 
@@ -94,7 +94,15 @@ function UserList() {
                     ][i]}
                 </svg>
 
-              <a href="#">
+              <a href={[
+                'https://www.aero-bay.com/', 
+                'https://catacombes.xyz', 
+                'https://www.dsautomobiles.fr/modeles-ds/dsn8.html', 
+                'https://devxr.fr/sophie_test/', 
+                'https://paulmarechal.xyz/', 
+                'https://devxr.fr/', 
+                'https://catacombes.xyz/Cards/'
+              ][i]} target="_blank" rel="noopener noreferrer">
                 <span>Watch now</span>
               </a>
               <img
