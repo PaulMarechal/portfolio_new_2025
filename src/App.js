@@ -6,8 +6,8 @@ import { Image, Environment, ScrollControls, useScroll, useTexture, Sparkles, Me
 import { easing } from 'maath'
 import { Text, Html } from '@react-three/drei';
 import Projects from './components/Projects';
-import UserForm from './components/UserForm';
-import UserChart from './components/UserChart';
+import Experience from './components/Experience';
+import Contact from './components/Contact';
 import './util.js'
 import './App.css';
 import 'bootstrap/dist/css/bootstrap.min.css';
@@ -371,8 +371,8 @@ function App() {
                     <nav className="nav-header">
                         <NavLink to="/" className="nav-link"> Home </NavLink>
                         <NavLink to="/projets" className="nav-link">Projets</NavLink>
-                        <NavLink to="/add-user" className="nav-link">Expérience</NavLink>
-                        <NavLink to="/chart" className="nav-link">Contact</NavLink>
+                        <NavLink to="/experience" className="nav-link">Expérience</NavLink>
+                        <NavLink to="/contact" className="nav-link">Contact</NavLink>
                     </nav>
                 </header>
 
@@ -389,21 +389,21 @@ function App() {
                             }
                         />
                         <Route
-                            path="/add-user"
+                            path="/experience"
                             element={
                                 <div className="display_users_form">
                                     <div className="user-list-container">
-                                        <UserForm />
+                                        <Experience />
                                     </div>
                                 </div>
                             }
                         />
                         <Route
-                            path="/chart"
+                            path="/contact"
                             element={
                                 <div className="display_users_form">
                                     <div className="user-list-scrollable">
-                                        <UserChart />
+                                        <Contact />
                                     </div>
                                 </div>
                             }

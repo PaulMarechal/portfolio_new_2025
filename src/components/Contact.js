@@ -1,6 +1,6 @@
 import React from 'react';
 
-function UserChart() {
+function Contact() {
 
     return (
         <div className="container">
@@ -9,4 +9,4 @@ function UserChart() {
     );
 }
 
-export default UserChart;
+export default Contact;

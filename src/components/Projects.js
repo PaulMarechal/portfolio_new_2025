@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
-import './userList.css'; 
+import './projets.css'; 
 
-function UserList() {
+function Projets() {
   const listRef = useRef(null);
 
   useEffect(() => {
@@ -67,7 +67,7 @@ function UserList() {
         {[...Array(7)].map((_, i) => (
           <li key={i} data-active={i === 0}>
             <article>
-              <h3>{['AeroBay', 'Catacombes', 'DS N°8', 'Maître Maréchal', 'Site 3D', 'DevXR', 'Cartes AR'][i]}</h3>
+              <h3>{["AeroBay", "Catacombes", "DS N°8", "Cabinet d'Avocat", "Site 3D", "DevXR", "Cartes AR"][i]}</h3>
               <p>
                 {[
                     "Refonte complète du front-end d’AeroBay, une plateforme B2B dédiée à l’aviation. Repenser l’expérience utilisateur tout en intégrant de nouvelles fonctionnalités métiers (gestion d’abonnements, espace utilisateur, recherches intelligentes). Design modernisé, performance optimisée, ajout de nombreuses fonctionnalités métier. Un projet structurant en collaboration avec une équipe back-end, dans un contexte professionnel exigeant pour un résultat à la fois performant et ergonomique.",
@@ -118,4 +118,4 @@ function UserList() {
   );
 }
 
-export default UserList;
+export default Projets;
