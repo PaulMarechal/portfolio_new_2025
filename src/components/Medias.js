@@ -10,7 +10,7 @@ function Medias() {
                     <img src="https://paulmarechal.xyz/assets/images_articles/mac4ever.webp" alt=""/>
                     <h2>Mac4Ever</h2>
                     <p>
-                        Mac4Ever met en lumière un projet innovant qui permet de visiter virtuellement les catacombes interdites de Paris en 3D, AR et VR. Grâce à la technologie LiDAR de l'iPhone 14 Pro et à des outils comme Blender, Paul, un passionné, a recréé ces galeries souterraines pour offrir une expérience immersive unique.
+                        Site de référence pour les passionnés de tech et d’univers Apple, <strong>Mac4Ever</strong> a consacré un article à mon projet de visite virtuelle des catacombes interdites de Paris. Ils mettent en avant l’utilisation du LiDAR de l’iPhone et d’outils 3D pour créer une immersion inédite.
                     </p>
                     <a href="https://www.mac4ever.com/divers/185476-plongee-virtuelle-dans-les-catacombes-interdites-de-paris" target="_blank" rel="noopener noreferrer">Visiter</a>
                 </div>
@@ -19,7 +19,7 @@ function Medias() {
                     <img src="https://paulmarechal.xyz/assets/images_articles/numerama.webp" alt=""/>
                     <h2>Numerama</h2>
                     <p>
-                        Numerama présente un site permettant d'explorer les catacombes de Paris en 3D et en réalité virtuelle. Ce projet, initié par Paul Maréchal, offre la possibilité de se déplacer dans les célèbres sous-terrains parisiens et de les voir à 360 degrés, même avec un casque de réalité virtuelle. 
+                        Média en ligne spécialisé dans l’innovation, le numérique et la culture tech, <strong>Numerama</strong> présente mon site comme une nouvelle façon d’explorer les catacombes parisiennes, grâce à la 3D et la réalité virtuelle. Un projet qui mêle histoire, patrimoine et technologie immersive.
                     </p>
                     <a href="https://www.numerama.com/tech/1266844-visitez-les-catacombes-de-paris-en-3d-et-en-vr-avec-ce-site.html" target="_blank" rel="noopener noreferrer">Visiter</a>
                 </div>
@@ -28,7 +28,7 @@ function Medias() {
                     <img src="https://paulmarechal.xyz/assets/images_articles/parisZigZag.webp" alt=""/>
                     <h2>Paris ZigZag</h2>
                     <p>
-                        Paris ZigZag propose une visite inédite des catacombes, mettant en avant le patrimoine méconnu des souterrains parisiens. L'article explore l'histoire et les mystères de ces galeries, offrant une perspective unique sur ce lieu emblématique de la capitale.
+                        <strong>Paris ZigZag</strong>, média connu pour ses explorations insolites de la capitale, met en avant mon initiative comme une plongée unique dans le patrimoine caché de Paris. Ils évoquent l’approche originale de mon projet et son aspect culturel autour des catacombes méconnues.
                     </p>
                     <a href="https://www.pariszigzag.fr/insolite/histoire-insolite-paris/une-visite-inedite-dans-les-catacombes-patrimoine-meconnu-des-souterrains-parisiens" target="_blank" rel="noopener noreferrer">Visiter</a>
                 </div>
