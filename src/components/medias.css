@@ -1,0 +1,16 @@
+.display_all_articles{
+    display: inline-flex;;
+}
+
+.main_div_articles{
+    height: 60vh;
+    width: 50vh;
+    margin: 0 1vh;
+    background-color: whitesmoke;
+    border-radius: 10px;
+}
+
+.main_div_articles img{
+    width: 45vh;
+    border-radius: 10px;
+}

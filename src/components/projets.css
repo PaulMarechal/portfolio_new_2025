@@ -184,7 +184,7 @@
 
   li {
     /* outline: 4px dashed canvasText; */
-    background: light-dark(#ffffff, #000000);
+    background: light-dark(#ffffff, #bebebe82);
     position: relative;
     overflow: hidden;
     min-width: var(--base);
@@ -252,7 +252,7 @@
 
   .container::before {
     --size: 45px;
-    --line: color-mix(in hsl, canvasText, transparent 70%);
+    --line: color-mix(in hsl, canvasText, #00000000 70%);
     content: '';
     height: 85vh;
     width: 100%;
@@ -264,6 +264,7 @@
     pointer-events: none;
     z-index: -1;
     margin-left: -5vh;
+    border-radius: 28px;
   }
 
   .bear-link {

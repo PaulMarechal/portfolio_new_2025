@@ -8,6 +8,7 @@ import { Text, Html } from '@react-three/drei';
 import Projects from './components/Projects';
 import Experience from './components/Experience';
 import Contact from './components/Contact';
+import Medias from './components/Medias';
 import './util.js'
 import './App.css';
 import 'bootstrap/dist/css/bootstrap.min.css';
@@ -372,6 +373,7 @@ function App() {
                         <NavLink to="/" className="nav-link"> Home </NavLink>
                         <NavLink to="/projets" className="nav-link">Projets</NavLink>
                         <NavLink to="/experience" className="nav-link">Expérience</NavLink>
+                        <NavLink to="/medias" className="nav-link">Médias</NavLink>
                         <NavLink to="/contact" className="nav-link">Contact</NavLink>
                     </nav>
                 </header>
@@ -394,6 +396,16 @@ function App() {
                                 <div className="display_users_form">
                                     <div className="user-list-container">
                                         <Experience />
+                                    </div>
+                                </div>
+                            }
+                        />
+                        <Route
+                            path="/medias"
+                            element={
+                                <div className="display_users_form">
+                                    <div className="user-list-container">
+                                        <Medias />
                                     </div>
                                 </div>
                             }
