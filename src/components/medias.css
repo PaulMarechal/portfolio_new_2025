@@ -1,15 +1,19 @@
 .display_all_articles{
-    display: inline-flex;;
+    display: inline-flex;
 }
 
 .main_div_articles{
     height: 76vh;
-    width: 50vh;
     margin: 0 1vh;
     background-color: whitesmoke;
     border-radius: 10px;
     padding: 10px;
     position: relative;
+    flex: 1;
+}
+
+.main_div_articles h3{
+    margin: 2vh 1vh;
 }
 
 .main_div_articles img{
@@ -19,12 +23,15 @@
 }
 
 .main_div_articles p{
-    font-size: 1.9vh;
+    font-size: 1.7vh;
+    margin: 0 1vh;
+    text-align: justify;
 }
 
 .main_div_articles a{
     position: absolute;
     right: 8px;
+    bottom: 10px;
     padding: 5px 21px;
     background: #fff;
     border-radius: 7px;
