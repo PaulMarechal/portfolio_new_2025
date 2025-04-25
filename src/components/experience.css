@@ -1,0 +1,43 @@
+.container{
+    overflow-y: scroll;
+    scrollbar-color: #c3c2c2 transparent;
+}
+
+.main_title{
+    margin: 14vw 7vw;
+}
+
+.first_section{
+    background: #fff;
+    width: 98%;
+    padding: 10vw 7vw;
+    margin: 1vw;
+    border-radius: 56px;
+}
+
+.quote_first_section{
+    padding: 8vw;
+}
+
+.pos_abs{position: absolute; margin-top: -3vw}
+
+.second-section{
+    margin: 6vw;
+}
+
+.second-section-wrapper{
+    display: -webkit-inline-box;
+    width: 80vw;
+    overflow-x: scroll;
+    scrollbar-color: transparent transparent;
+}
+
+.block-1, .block-2, .block-3{
+    background: #fff;
+    margin: 1vw;
+    padding: 1vw;
+    border-radius: 30px;
+    text-align: justify;
+    width: 30vw;
+}
+
