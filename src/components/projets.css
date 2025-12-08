@@ -99,6 +99,7 @@
     svg {
       width: 18px;
       fill: none;
+      overflow: clip;
     }
 
     p {

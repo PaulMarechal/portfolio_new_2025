@@ -191,7 +191,7 @@ function App() {
         const cards = [
             { url: '/assets/images/carousel/aerobay_home.webp', title: 'Aerobay', description: 'Thymeleaf▫JS▫Three▫SEO', date: '2025', },
             // { url: '/assets/images/carousel/aerobay_intranet.webp', title: 'Aerobay Intranet', description: 'Django▫JS', date: '2025', },
-            { url: '/assets/images/carousel/leon_cyprien.webp', title: 'Leon et Cyprien', description: 'ReactR3F▫Electron', date: '2025' },
+            { url: '/assets/images/carousel/leon_cyprien.webp', title: 'Leon et Cyprien', description: 'React▫R3F▫Electron', date: '2025' },
             { url: '/assets/images/carousel/sophiemarechal_avocat.webp', title: 'Sophie Marechal', description: 'React▫SEO', date: '2025' },
             { url: '/assets/images/carousel/catacombes.webp', title: 'Catacombes', description: 'JS▫Three▫WebXR▫SEO▫AR▫VR', date: '2025' },
             { url: '/assets/images/carousel/devxr_classic.webp', title: 'DevXR', description: 'React▫R3F▫SEO', date: '2024' },
