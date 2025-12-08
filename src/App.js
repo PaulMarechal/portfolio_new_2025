@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Image, Environment, ScrollControls, useScroll, useTexture, Sparkles, MeshTransmissionMaterial, useGLTF, useFBO, RoundedBox, Trail } from '@react-three/drei'
 import { easing } from 'maath'
-import { Text, Html } from '@react-three/drei';
+import { Text, Html, Billboard } from '@react-three/drei';
 import Projects from './components/Projects';
 import Experience from './components/Experience';
 import Contact from './components/Contact';
@@ -153,7 +153,7 @@ function App() {
             </sprite> */}
 
             {/* Particules dynamiques */}
-            
+            {/*
             {[...Array(3)].map((_, j) => (
               <mesh position={pos.clone().add(jitter())} key={j}>
                 <sphereGeometry args={[0.007, 6, 6]} />
@@ -165,6 +165,7 @@ function App() {
                 />
               </mesh>
             ))}
+            */}
           </group>
         )
       })}
@@ -186,16 +187,18 @@ function App() {
         return <group ref={ref} {...props} />
     }
   
-    function Carousel({ radius = 4, count = 8 }) {
+    function Carousel({ radius = 4.7, count = 9 }) {
         const cards = [
-            { url: '/assets/images/carousel/aerobay_home.webp', title: 'Aerobay', description: 'Description 1', date: '', },
-            { url: '/assets/images/carousel/cv.webp', title: 'CV', description: 'Description 2', date: '' },
-            { url: '/assets/images/carousel/portfolio_old.webp', title: 'Portfolio', description: 'Description 3', date: '2022' },
-            { url: '/assets/images/carousel/devxr_classic.webp', title: 'DevXR', description: 'Classic', date: '' },
-            { url: '/assets/images/carousel/devxr_immersif.webp', title: 'DevXR', description: 'Immersif', date: '2024' },
-            { url: '/assets/images/carousel/catacombes.webp', title: 'Catacombes', description: 'Description 6', date: '2023' },
-            { url: '/assets/images/carousel/sophiemarechal_avocat.webp', title: 'Sophie Marechal', description: 'Description 7', date: '2024' },
-            { url: '/assets/images/carousel/portfolio_home.webp', title: 'Portfolio', description: 'Description 8', date: '' },
+            { url: '/assets/images/carousel/aerobay_home.webp', title: 'Aerobay', description: 'Thymeleaf▫JS▫Three▫SEO', date: '2025', },
+            // { url: '/assets/images/carousel/aerobay_intranet.webp', title: 'Aerobay Intranet', description: 'Django▫JS', date: '2025', },
+            { url: '/assets/images/carousel/leon_cyprien.webp', title: 'Leon et Cyprien', description: 'ReactR3F▫Electron', date: '2025' },
+            { url: '/assets/images/carousel/sophiemarechal_avocat.webp', title: 'Sophie Marechal', description: 'React▫SEO', date: '2025' },
+            { url: '/assets/images/carousel/catacombes.webp', title: 'Catacombes', description: 'JS▫Three▫WebXR▫SEO▫AR▫VR', date: '2025' },
+            { url: '/assets/images/carousel/devxr_classic.webp', title: 'DevXR', description: 'React▫R3F▫SEO', date: '2024' },
+            { url: '/assets/images/carousel/devxr_immersif.webp', title: 'DevXR', description: 'React▫R3F▫SEO', date: '2024' },
+            { url: '/assets/images/carousel/cv.webp', title: 'CV', description: 'JS▫Three', date: '2023' },
+            { url: '/assets/images/carousel/portfolio_old.webp', title: 'Portfolio', description: 'JS▫Three▫WebXR', date: '2022' },
+            { url: '/assets/images/carousel/portfolio_home.webp', title: 'Portfolio', description: 'JS▫Three', date: '2022' },
         ];
     
         return cards.map((card, i) => {
@@ -276,12 +279,12 @@ function App() {
                         }
                     }}
                 >
-                    <bentPlaneGeometry args={[0.2, 2.9, 1.5, 20, 20]} />
+                    <bentPlaneGeometry args={[0.2, 2.9, 1.6, 20, 20]} />
                 </Image>
     
                 {/* Texte (affiché uniquement au survol) */}
                 {hovered && (
-                    <group position={[-1, -0.7, 0]} rotation={[0, Math.PI, 0]}>
+                    <group position={[-1, -0.7, 0]} rotation={[0, Math.PI, 0]} className="glassmorphism_bg">
                         {/* <RoundedBox position={[0, 0.35, 0.2]} args={[1, 1, 0.05]} radius={0.1}>
                             <MeshTransmissionMaterial backside backsideThickness={5} thickness={2} />
                         </RoundedBox> */}

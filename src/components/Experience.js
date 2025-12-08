@@ -69,45 +69,44 @@ export default function Experience() {
         </motion.section>
 
         <motion.section>
-        <section className="bento-grid">
+          <section className="bento-grid">
   
-  {/* Bloc 1 - Performance */}
-  <div className="bento-item">
-    <img src="/assets/icons/performance.svg" alt="Performance" className="bento-icon" />
-    <h3>Performance Boost</h3>
-    <p>SEO +45%, vitesse de chargement améliorée sur AeroBay.</p>
-  </div>
+            {/* Bloc 1 - Performance */}
+            <div className="bento-item">
+              <img src="/assets/icons/performance.svg" alt="Performance" className="bento-icon" />
+              <h3>Performance Boost</h3>
+              <p>SEO +45%, vitesse de chargement améliorée sur AeroBay.</p>
+            </div>
 
-  {/* Bloc 2 - Composants */}
-  <div className="bento-item">
-    <img src="/assets/icons/components.svg" alt="Composants" className="bento-icon" />
-    <h3>Architecture Front</h3>
-    <p>Composants modulaires & réutilisables.</p>
-  </div>
+            {/* Bloc 2 - Composants */}
+            <div className="bento-item">
+              <img src="/assets/icons/components.svg" alt="Composants" className="bento-icon" />
+              <h3>Architecture Front</h3>
+              <p>Composants modulaires & réutilisables.</p>
+            </div>
 
-  {/* Bloc 3 - Business Vision */}
-  <div className="bento-item">
-    <img src="/assets/icons/business.svg" alt="Business" className="bento-icon" />
-    <h3>Vision Business</h3>
-    <p>Alignement UX/UI avec la stratégie produit.</p>
-  </div>
+            {/* Bloc 3 - Business Vision */}
+            <div className="bento-item">
+              <img src="/assets/icons/business.svg" alt="Business" className="bento-icon" />
+              <h3>Vision Business</h3>
+              <p>Alignement UX/UI avec la stratégie produit.</p>
+            </div>
 
-  {/* Bloc 4 - DevXR */}
-  <div className="bento-item">
-    <img src="/assets/icons/vr.svg" alt="WebXR" className="bento-icon" />
-    <h3>DevXR Lab</h3>
-    <p>Exploration de la réalité virtuelle & augmentée sur le web.</p>
-  </div>
+            {/* Bloc 4 - DevXR */}
+            <div className="bento-item">
+              <img src="/assets/icons/vr.svg" alt="WebXR" className="bento-icon" />
+              <h3>DevXR Lab</h3>
+              <p>Exploration de la réalité virtuelle & augmentée sur le web.</p>
+            </div>
 
-  {/* Bloc 5 - Innovation */}
-  <div className="bento-item">
-    <img src="/assets/icons/innovation.svg" alt="Innovation" className="bento-icon" />
-    <h3>Innovation Continue</h3>
-    <p>Prototypage de nouvelles expériences interactives.</p>
-  </div>
+            {/* Bloc 5 - Innovation */}
+            <div className="bento-item">
+              <img src="/assets/icons/innovation.svg" alt="Innovation" className="bento-icon" />
+              <h3>Innovation Continue</h3>
+              <p>Prototypage de nouvelles expériences interactives.</p>
+            </div>
 
-</section>
-
+          </section>
         </motion.section>
 
         <motion.section initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.4 }} variants={fadeUp} className="third_section max-w-5xl mx-auto mb-32">
