@@ -116,6 +116,7 @@ function Projets() {
               </a>
               <img
                 src={`https://paulmarechal.xyz/assets/images_projets/${i}.webp`}
+                loading="lazy"
                 alt="Slide Visual"
               />
             </article>
