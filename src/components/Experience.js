@@ -164,9 +164,9 @@ export default function Experience() {
             {/* Ici tu peux coller les SVG */}
           </div>
           <div className="text-wrapper max-w-3xl mx-auto">
-            <p className="text-lg leading-relaxed mb-6">Chez AeroBay, une marketplace aéronautique, j’ai eu l’opportunité de transformer les site de l’intérieur, a la fois le site marchand mais aussi l'intranet. Je me suis occupé de la refonte complete du front, introduit des composants réutilisables, optimisé les performances, tout en renforçant sécurité et SEO.</p>
+            <p className="text-lg leading-relaxed mb-6">Chez AeroBay, une marketplace spécialisée dans la vente de pièce détachées dans l'aéronautique, j’ai eu l’opportunité de transformer completement les site, a la fois le site marchand mais aussi l'intranet. Je me suis occupé de la refonte complete du front, introduit des composants réutilisables, ajouté de nombreuses fonctionnaliéts, optimisé les performances, tout en renforçant sécurité et SEO.</p>
             <p className="text-lg leading-relaxed mb-6">Au-delà du code, j’ai appris à comprendre les enjeux business, à concilier performance et expérience utilisateur.</p>
-            <p className="text-lg leading-relaxed mb-6">Ce projet m’a donné confiance. Il m’a appris que je pouvais gérer un produit digital de A à Z — et même l’amener plus loin que prévu.</p>
+            <p className="text-lg leading-relaxed mb-6">Ce projet m’a donné confiance. Il m’a appris que je pouvais gérer un produit digital de A à Z... et même l’amener plus loin que prévu.</p>
           </div>
         </motion.section>
 
@@ -175,8 +175,8 @@ export default function Experience() {
             {/* Ici tu peux coller les SVG */}
           </div>
           <div className="text-wrapper max-w-3xl mx-auto">
-            <p className="text-lg leading-relaxed mb-6">Mais je souhaite repousser les limites du web. Explorer des technologies encore émergentes.</p>
-            <p className="text-lg leading-relaxed mb-6">C’est ainsi qu’est née DevXR, un laboratoire personnel où j’expérimente la WebXR : la réalité virtuelle et augmentée, ou en direct dans le navigateur. Une manière d’inviter l’utilisateur dans un espace immersif, sans le couper du réel.</p>
+            <p className="text-lg leading-relaxed mb-6">Mais je souhaite repousser les limites du web. Explorer des langages et frameworks encore émergents.</p>
+            <p className="text-lg leading-relaxed mb-6">C’est ainsi qu’est née DevXR, un laboratoire personnel où j’expérimente la WebXR : la réalité virtuelle et augmentée, ou la 3D en direct dans le navigateur. Une manière d’inviter l’utilisateur dans un espace immersif, sans le couper du réel.</p>
           </div>
         </motion.section>
 
@@ -185,9 +185,9 @@ export default function Experience() {
             {/* Ici tu peux coller les SVG */}
           </div>
           <div className="text-wrapper max-w-3xl mx-auto">
-            <p className="text-lg leading-relaxed mb-6">Cette expertise m’a ouvert les portes d’un projet exceptionnel : la DS N°8, SUV électrique premium de DS Automobiles, nouveau fleuron du groupe.</p>
-            <p className="text-lg leading-relaxed mb-6">Ma mission : concevoir la présentation produit 3D en temps réel, accessible sur mobile en réalité augmentée. Le site se veut fluide, élégant et insister sur le côté futuriste — à l’image du véhicule. </p>
-            <p className="text-lg leading-relaxed mb-6">J’ai voulu sublimer chaque polygone du modèle, chaque détail, faire attention aux matériaux et a la lumineausité de la scene sans jamais nuire à l’expérience. Fusionner l’esthétique automobile et la puissance du web immersif.</p>
+            <p className="text-lg leading-relaxed mb-6">Cette expertise m’a ouvert les portes d’un projet exceptionnel : la DS N°8, le flagship électrique premium de DS Automobiles, nouveau fleuron du groupe.</p>
+            <p className="text-lg leading-relaxed mb-6">Ma mission : concevoir la présentation produit en 3D en temps réel, accessible sur mobile et en réalité augmentée. Le site se veut fluide, élégant et souhaite mettre en avant le fait de pouvoir visualiser de chez soi la voiture tout en insistant sur le rendu premium des finitions. </p>
+            <p className="text-lg leading-relaxed mb-6">Je voulais mettre en avant chaque détail, chaque polygone, faire attention aux matériaux et a la lumineausité de la scene sans jamais nuire à l’expérience. Fusionner l’esthétique de la DS N°8 et la puissance du web immersif.</p>
           </div>
         </motion.section>
 
@@ -196,9 +196,21 @@ export default function Experience() {
             {/* Ici tu peux coller les SVG */}
           </div>
           <div className="text-wrapper max-w-3xl mx-auto">
-            <p className="text-lg leading-relaxed mb-6">Aujourd’hui, je transmets cette passion à la nouvelle génération, en tant qu’enseignant à l’IIM - Institute of Internet and Multimedia à Nanterre.</p>
-            <p className="text-lg leading-relaxed mb-6">J’y enseigne Three.js, la création d’expériences interactives, et surtout : l’art de faire vivre une idée dans l’espace 3D. Car derrière chaque interaction, il y a une émotion, une intention.</p>
+            <p className="text-lg leading-relaxed mb-6">J'ai aussi souhaité transmettre cette passion en tant qu’enseignant à l’IIM - Institute of Internet and Multimedia à Nanterre.</p>
+            <p className="text-lg leading-relaxed mb-6">J’y enseigne Three.js, R3F et la création d’expériences interactives, et surtout : l’art de faire vivre une idée dans un environnement 3D. Car derrière chaque interaction, il y a une émotion, une intention. C'est ceci qui donne envie aux utilsuateurs de plus s'approprier le produit ou l'expérience et il passe beaucoup plus de temps que sur un site classique.</p>
             <p className="text-lg leading-relaxed mb-6">Et c’est cette magie-là que je veux partager.</p>
+          </div>
+        </motion.section>
+
+        <motion.section initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.4 }} variants={fadeUp} className="third_section max-w-5xl mx-auto mb-32">
+          <div className="flex flex-wrap gap-6 justify-center items-center mb-12 text-gray-700">
+            {/* Ici tu peux coller les SVG */}
+          </div>
+          <div className="text-wrapper max-w-3xl mx-auto">
+            <p className="text-lg leading-relaxed mb-6">Sur mon temps libre j'aime développer un site immersif qui permet de décourir le Paris souterrain, espace souvent méconnu de la capitale et qui poutant a été un espace central pendant plusieurs siècles car il a permis d'extraire la roche qui a ensuite permis de construire les diiférentes version de Paris.</p>
+            <p className="text-lg leading-relaxed mb-6">Cela me permet de faire de la captation d'environnement grace a un capteur lidar, ensuite je retravailles les modeles et les textures avec des logiciels 3D. Je les exporte dans différents extensions pour les afficher en 3D dans un viewer, mais aussi en réalité augmentée via un mobile compatible, optimisé pour iPhone et Android et en réalité virtuelle avec casque compatible comme un Oculus Quest.</p>
+            <p className="text-lg leading-relaxed mb-6">Cela me permet d'améliorer mes méthodes de captages et de montrer aux utilisateurs ce qu'on peut faire pour mettre en avant un patrimoine méconnu.</p>
+            <p className="text-lg leading-relaxed mb-6">Plus récemment j'ai réalisé des cartes avec des tags NFC qui renvoient vers une page permettant de faire apparaitre une salle 3D directement sur la carte. Avec un principe d'ancre, ce qui permet de suivre le mouvement de la carte et de donner l'impression que la salle flotte au dessus.</p>
           </div>
         </motion.section>
 
