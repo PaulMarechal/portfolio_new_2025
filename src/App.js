@@ -59,10 +59,13 @@ function App() {
 
  function CustomMouse({ ...props }) {
   const ref = useRef()
+  const v = useRef(new THREE.Vector3())
+  const dir = useRef(new THREE.Vector3())
+  const pos = useRef(new THREE.Vector3())
   const [hovered, setHovered] = useState(false)
   const { nodes } = useGLTF('./assets/models/lens-transformed.glb')
-  const [trail, setTrail] = useState([])
-  const cloudTexture = useTexture('/assets/textures/cloud.png')
+  // NOTE: Avoid React state updates in useFrame (causes rerenders + stutter)
+  // Using drei <Trail> instead of pushing positions into React state.
 
   useEffect(() => {
     return () => {
@@ -73,20 +76,14 @@ function App() {
   useFrame(({ mouse, camera, delta }) => {
     if (!ref.current) return
 
-    const vector = new THREE.Vector3(mouse.x, mouse.y, 0.5)
+    const vector = v.current.set(mouse.x, mouse.y, 0.5)
     vector.unproject(camera)
 
-    const dir = vector.sub(camera.position).normalize()
-    const distance = (8 - camera.position.z) / dir.z
-    const pos = camera.position.clone().add(dir.multiplyScalar(distance))
+    dir.current.copy(vector).sub(camera.position).normalize()
+    const distance = (8 - camera.position.z) / dir.current.z
+    pos.current.copy(camera.position).add(dir.current.multiplyScalar(distance))
 
-    easing.damp3(ref.current.position, pos, 0.15, delta)
-
-    const currentPos = ref.current.position.clone()
-    setTrail((prev) => {
-      const next = [...prev, currentPos]
-      return next.slice(-30)
-    })
+    easing.damp3(ref.current.position, pos.current, 0.15, delta)
 
     const targetScale = hovered ? [0.15, 0.15, 0.15] : [0.1, 0.1, 0.1]
     easing.damp3(ref.current.scale, targetScale, 0.1, delta)
@@ -94,81 +91,37 @@ function App() {
 
   return (
     <>
-      {/* Lentille */}
-      <mesh
-        ref={ref}
-        scale={[0.2, 0.2, 0.2]}
-        onPointerOver={() => setHovered(true)}
-        onPointerOut={() => setHovered(false)}
-        geometry={nodes.Cylinder.geometry}
-        rotation-x={Math.PI / 2}
-        {...props}
+      {/* Lentille + trail (GPU/three-side, avoids React rerenders) */}
+      <Trail
+        width={0.15}
+        length={6}
+        decay={2}
+        local={false}
+        stride={0}
+        interval={1}
       >
-        <MeshTransmissionMaterial
-          ior={1.4}
-          thickness={1}
-          anisotropy={0.2}
-          transmission={1}
-          envMapIntensity={2}
-          distortion={0.3}
-          distortionScale={0.2}
-          chromaticAberration={0.08}
-          temporalDistortion={0.3}
-        />
-      </mesh>
-
-      {/* MIX TRAIL */}
-      {trail.map((pos, i) => {
-        const fade = (i + 1) / trail.length
-        const scale = 1 - i / trail.length
-        const jitter = () =>
-          new THREE.Vector3(
-            (Math.random() - 0.5) * 0.1,
-            (Math.random() - 0.5) * 0.1,
-            (Math.random() - 0.5) * 0.1
-          )
-
-        return (
-          <group key={i}>
-            {/* Sphère vaporeuse */}
-            {/* <mesh position={pos} scale={scale}>
-              <sphereGeometry args={[0.04, 6, 6]} />
-              <meshBasicMaterial
-                color="#a3cfff"
-                transparent
-                opacity={fade / 3}
-                depthWrite={false}
-              />
-            </mesh> */}
-
-            {/* Sprite flou */}
-            {/* <sprite position={pos} scale={[0.3, 0.3, 0.3]}>
-              <spriteMaterial
-                map={cloudTexture}
-                color="#a3cfff"
-                transparent
-                opacity={fade / 2}
-                depthWrite={false}
-              />
-            </sprite> */}
-
-            {/* Particules dynamiques */}
-            {/*
-            {[...Array(3)].map((_, j) => (
-              <mesh position={pos.clone().add(jitter())} key={j}>
-                <sphereGeometry args={[0.007, 6, 6]} />
-                <meshBasicMaterial
-                  color={`hsl(${200 + i * 2}, 100%, 75%)`}
-                  transparent
-                  opacity={fade / 2}
-                  depthWrite={false}
-                />
-              </mesh>
-            ))}
-            */}
-          </group>
-        )
-      })}
+        <mesh
+          ref={ref}
+          scale={[0.2, 0.2, 0.2]}
+          onPointerOver={() => setHovered(true)}
+          onPointerOut={() => setHovered(false)}
+          geometry={nodes.Cylinder.geometry}
+          rotation-x={Math.PI / 2}
+          {...props}
+        >
+          <MeshTransmissionMaterial
+            ior={1.4}
+            thickness={1}
+            anisotropy={0.2}
+            transmission={1}
+            envMapIntensity={2}
+            distortion={0.3}
+            distortionScale={0.2}
+            chromaticAberration={0.08}
+            temporalDistortion={0.3}
+          />
+        </mesh>
+      </Trail>
     </>
   )
 }
@@ -180,7 +133,7 @@ function App() {
         const scroll = useScroll()
         useFrame((state, delta) => {
             ref.current.rotation.y = -scroll.offset * (Math.PI * 2)
-            state.events.update()
+            // state.events.update()   // Removed for performance
             easing.damp3(state.camera.position, [-state.pointer.x * 2, state.pointer.y , 16], 0.3, delta)
             state.camera.lookAt(0, 0, 0)
         })
@@ -232,15 +185,6 @@ function App() {
         const pointerOver = (e) => {
             e.stopPropagation();
             hover(true);
-
-            if (ref.current) {
-                console.log('Hovered Card Info:', {
-                    position: ref.current.position,
-                    rotation: ref.current.rotation,
-                    scale: ref.current.scale,
-                    url: url,
-                });
-            }
         };
 
     
@@ -428,7 +372,7 @@ function App() {
                             element={
                                 <div className="homepage_display">
                                     
-                                    <Canvas camera={{ position: [0, 0, 100], fov: 16 }}>
+                                    <Canvas dpr={[1, 1.5]} camera={{ position: [0, 0, 100], fov: 16 }}>
                                         {/* <fog attach="fog" args={['#6b6b6b', 5, 15]} /> */}
                                         <ScrollControls pages={5} damping={0.1} infinite>
                                             <Rig rotation={[0, 0, 0]}>
