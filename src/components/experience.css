@@ -291,3 +291,14 @@
     width: 60px;
     height: 60px;
   }
+
+  .display_image{
+    display: flex;
+    gap: 20px;
+  }
+
+  .display_image img{
+    flex: 1;
+    width: 20vw;
+    border-radius: 10px;
+  }

@@ -158,17 +158,23 @@ export default function Experience() {
             <p className="text-lg leading-relaxed mb-6">Pour moi, un site ne doit pas simplement transmettre de l’information. Il doit provoquer une émotion. Créer une atmosphère. Laisser une empreinte.</p>
           </div>
         </motion.section>
+        <br/><br/>
 
         <motion.section initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.4 }} variants={fadeUp} className="third_section max-w-5xl mx-auto mb-32">
           <div className="flex flex-wrap gap-6 justify-center items-center mb-12 text-gray-700">
-            {/* Ici tu peux coller les SVG */}
+            <div className="display_image">
+              <img src="/assets/images/experience/homepage_aerobay.webp" alt="" title=""/>
+              <img src="/assets/images/experience/search_page_aerobay.webp" alt="" title=""/>
+              <img src="/assets/images/experience/product_page_aerobay.webp" alt="" title=""/>
+            </div>
           </div>
           <div className="text-wrapper max-w-3xl mx-auto">
             <p className="text-lg leading-relaxed mb-6">Chez AeroBay, une marketplace spécialisée dans la vente de pièce détachées dans l'aéronautique, j’ai eu l’opportunité de transformer completement les site, a la fois le site marchand mais aussi l'intranet. Je me suis occupé de la refonte complete du front, introduit des composants réutilisables, ajouté de nombreuses fonctionnaliéts, optimisé les performances, tout en renforçant sécurité et SEO.</p>
-            <p className="text-lg leading-relaxed mb-6">Au-delà du code, j’ai appris à comprendre les enjeux business, à concilier performance et expérience utilisateur.</p>
+            <p className="text-lg leading-relaxed mb-6">Au-delà du code, j’ai appris à concilier performance et expérience utilisateur.</p>
             <p className="text-lg leading-relaxed mb-6">Ce projet m’a donné confiance. Il m’a appris que je pouvais gérer un produit digital de A à Z... et même l’amener plus loin que prévu.</p>
           </div>
         </motion.section>
+        <br/>
 
         <motion.section initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.4 }} variants={fadeUp} className="third_section max-w-5xl mx-auto mb-32">
           <div className="flex flex-wrap gap-6 justify-center items-center mb-12 text-gray-700">
