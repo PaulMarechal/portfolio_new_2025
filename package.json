@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
+    "@formspree/react": "^3.0.0",
     "@react-three/drei": "^9.120.8",
     "@react-three/fiber": "^8.17.12",
     "@tabler/icons-react": "^3.31.0",
