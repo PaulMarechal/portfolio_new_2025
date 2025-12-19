@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import { useForm, ValidationError } from '@formspree/react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls, Center, MeshTransmissionMaterial, Environment } from '@react-three/drei';
@@ -16,7 +16,7 @@ function RotatingGeometry() {
   return (
     <Center>
       <mesh ref={meshRef}>
-        <icosahedronGeometry args={[1.6, 0]} />
+        <icosahedronGeometry args={[1.1, 0]} />
         <MeshTransmissionMaterial
           /* glass */
           transmission={1}
@@ -95,8 +95,16 @@ function ContactForm() {
 }
 
 function Contact() {
+  const [isReady, setIsReady] = useState(false);
+
+  useEffect(() => {
+    // Let the first paint happen, then trigger the CSS transition
+    const id = requestAnimationFrame(() => setIsReady(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+
   return (
-    <div className="contact-page">
+    <div className={`contact-page ${isReady ? 'is-contact' : ''}`}>
       {/* Full-viewport canvas behind everything (outside .container) */}
       <Canvas
         className="contact-canvas-fixed"
