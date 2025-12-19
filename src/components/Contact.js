@@ -16,7 +16,7 @@ function RotatingGeometry() {
   return (
     <Center>
       <mesh ref={meshRef}>
-        <icosahedronGeometry args={[1.15, 0]} />
+        <icosahedronGeometry args={[1.6, 0]} />
         <MeshTransmissionMaterial
           /* glass */
           transmission={1}
@@ -108,10 +108,10 @@ function Contact() {
         <Environment preset="city" />
 
         {/* Backdrop for the glass to refract */}
-        <mesh position={[2.2, 0.1, -2.4]} rotation={[0, 0, 0]}>
+        {/* <mesh position={[2.2, 0.1, -2.4]} rotation={[0, 0, 0]}>
           <planeGeometry args={[8, 6]} />
           <meshStandardMaterial color="#0b0b0c" />
-        </mesh>
+        </mesh> */}
 
         {/* Push the geometry to the right so it “floats” in the black area */}
         <group position={[0, 0, 0]}>
@@ -123,6 +123,7 @@ function Contact() {
           enableDamping
           dampingFactor={0.12}
           enablePan={false}
+          enableZoom={false}
         />
       </Canvas>
 
