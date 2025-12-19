@@ -1,68 +1,145 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { useForm, ValidationError } from '@formspree/react';
+import { Canvas, useFrame } from '@react-three/fiber';
+import { OrbitControls, Center, MeshTransmissionMaterial, Environment } from '@react-three/drei';
+import './contact.css';
+
+function RotatingGeometry() {
+  const meshRef = useRef();
+
+  useFrame((_, delta) => {
+    if (!meshRef.current) return;
+    meshRef.current.rotation.x += delta * 0.25;
+    meshRef.current.rotation.y += delta * 0.35;
+  });
+
+  return (
+    <Center>
+      <mesh ref={meshRef}>
+        <icosahedronGeometry args={[1.15, 0]} />
+        <MeshTransmissionMaterial
+          /* glass */
+          transmission={1}
+          roughness={0.2}
+          thickness={0.3}
+          ior={1.4}
+          chromaticAberration={0.03}
+          anisotropy={0.1}
+          distortion={0.2}
+          distortionScale={0.35}
+          temporalDistortion={0.12}
+          /* quality */
+          samples={10}
+          resolution={1024}
+          backside
+          backsideThickness={1.2}
+          /* subtle tint */
+          attenuationDistance={1.5}
+          attenuationColor="#ffffff"
+        />
+      </mesh>
+    </Center>
+  );
+}
+
+function ContactForm() {
+  const [state, handleSubmit] = useForm('xkgdloyw');
+
+  if (state.succeeded) {
+    return (
+      <div className="contact-card">
+        <p className="contact-success">Merci ! Je reviens vers vous rapidement.</p>
+      </div>
+    );
+  }
+
+  return (
+    <form className="contact-card" onSubmit={handleSubmit}>
+      <div className="contact-row">
+        <div className="contact-field">
+          <label htmlFor="email">Email</label>
+          <input
+            id="email"
+            type="email"
+            name="email"
+            placeholder="johndoe@gmail.com"
+            required
+          />
+          <ValidationError prefix="Email" field="email" errors={state.errors} />
+        </div>
+
+        <div className="contact-field">
+          <label htmlFor="name">Name</label>
+          <input
+            id="name"
+            type="text"
+            name="name"
+            placeholder="John Doe"
+            required
+          />
+          <ValidationError prefix="Name" field="name" errors={state.errors} />
+        </div>
+      </div>
+
+      <div className="contact-field">
+        <label htmlFor="message">Message</label>
+        <textarea id="message" name="message" placeholder="Votre message" required />
+        <ValidationError prefix="Message" field="message" errors={state.errors} />
+      </div>
+
+      <button className="contact-btn" type="submit" disabled={state.submitting}>
+        {state.submitting ? 'Envoi…' : 'Envoyer'}
+      </button>
+    </form>
+  );
+}
 
 function Contact() {
+  return (
+    <div className="contact-page">
+      {/* Full-viewport canvas behind everything (outside .container) */}
+      <Canvas
+        className="contact-canvas-fixed"
+        camera={{ position: [0, 0, 4.2], fov: 50 }}
+        dpr={[1, 1.75]}
+      >
+        <ambientLight intensity={0.6} />
+        <directionalLight position={[3, 3, 3]} intensity={1.0} />
+        <Environment preset="city" />
 
-    function ContactForm() {
-        const [state, handleSubmit] = useForm("xkgdloyw");
-        if (state.succeeded) {
-            return <p>Thanks for joining!</p>;
-        }
-        return (
-            <form onSubmit={handleSubmit}>
-                <label htmlFor="email">
-                    Email
-                </label>
-                <input
-                    id="email"
-                    type="email" 
-                    name="email"
-                    placeHolder="johndoe@gmail.com"
-                />
-                <ValidationError 
-                    prefix="Email" 
-                    field="email"
-                    errors={state.errors}
-                />
-                <label htmlFor="email">
-                    Name
-                </label>
-                <input
-                    id="name"
-                    type="text" 
-                    name="name"
-                    placeHolder="John Doe"
-                />
-                <ValidationError 
-                    prefix="Name" 
-                    field="name"
-                    errors={state.errors}
-                />
-                <label htmlFor="email">
-                    Message
-                </label>
-                <textarea
-                    id="message"
-                    name="message"
-                    placeHolder="Votre message"
-                />
-                <ValidationError 
-                    prefix="Message" 
-                    field="message"
-                    errors={state.errors}
-                />
-                <button type="submit" disabled={state.submitting}>
-                    Submit
-                </button>
-            </form>
-        );
-    }
+        {/* Backdrop for the glass to refract */}
+        <mesh position={[2.2, 0.1, -2.4]} rotation={[0, 0, 0]}>
+          <planeGeometry args={[8, 6]} />
+          <meshStandardMaterial color="#0b0b0c" />
+        </mesh>
 
-    return (
-        <div className="container">
+        {/* Push the geometry to the right so it “floats” in the black area */}
+        <group position={[0, 0, 0]}>
+          <RotatingGeometry />
+        </group>
+
+        <OrbitControls
+          makeDefault
+          enableDamping
+          dampingFactor={0.12}
+          enablePan={false}
+        />
+      </Canvas>
+
+      {/* Your content card inside the layout container */}
+      <div className="container contact-container">
+        <div className="contact-stage">
+          <div className="contact-overlay" />
+
+          <div className="contact-content">
+            <h1 className="contact-title">Contact</h1>
+            <p className="contact-subtitle">Un message, une mission, une idée ?</p>
             <ContactForm />
+          </div>
         </div>
-    );
+      </div>
+    </div>
+  );
 }
 
 export default Contact;

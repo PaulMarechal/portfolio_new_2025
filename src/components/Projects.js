@@ -1,8 +1,19 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import './projets.css'; 
 
 function Projets() {
   const listRef = useRef(null);
+
+  const [loadedImages, setLoadedImages] = useState(() => Array(9).fill(false));
+
+  const markImageLoaded = (index) => {
+    setLoadedImages((prev) => {
+      if (prev[index]) return prev;
+      const next = [...prev];
+      next[index] = true;
+      return next;
+    });
+  };
 
   useEffect(() => {
     const list = listRef.current;
@@ -118,6 +129,13 @@ function Projets() {
                 src={`https://paulmarechal.xyz/assets/images_projets/${i}.webp`}
                 loading="lazy"
                 alt="Slide Visual"
+                onLoad={() => markImageLoaded(i)}
+                style={{
+                  opacity: loadedImages[i] ? 1 : 0,
+                  transform: loadedImages[i] ? 'translateY(0px)' : 'translateY(8px)',
+                  transition: 'opacity 700ms ease, transform 700ms ease',
+                  willChange: 'opacity, transform',
+                }}
               />
             </article>
           </li>
