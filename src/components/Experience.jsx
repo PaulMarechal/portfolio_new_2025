@@ -27,6 +27,7 @@ export default function Experience() {
   const scrollRef = useRef(null);
   const locoRef = useRef(null);
   const stretchRef = useRef(null);
+  const principlesRef = useRef(null);
 
   // Asset base path: works in CRA (PUBLIC_URL) and Vite (import.meta.env.BASE_URL)
   const getBase = () => {
@@ -186,6 +187,63 @@ export default function Experience() {
     };
   }, []);
 
+  // Principles: scroll-driven “deal cards” motion (left / up / right)
+  useEffect(() => {
+    const container = scrollRef.current;
+    const section = principlesRef.current;
+    if (!container || !section) return;
+
+    let raf = 0;
+
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+
+    const update = () => {
+      raf = 0;
+
+      const top = container.scrollTop;
+      const vh = container.clientHeight;
+      const start = section.offsetTop;
+      const end = start + section.offsetHeight - vh;
+
+      if (end <= start) {
+        section.style.setProperty('--p1', '0');
+        section.style.setProperty('--p2', '0');
+        section.style.setProperty('--p3', '0');
+        return;
+      }
+
+      const t = clamp01((top - start) / (end - start));
+      const seg = 1 / 3;
+
+      // Each progress activates in its third of the section
+      const p1 = clamp01(t / seg);
+      const p2 = clamp01((t - seg) / seg);
+      const p3 = clamp01((t - 2 * seg) / seg);
+
+      section.style.setProperty('--p1', String(p1));
+      section.style.setProperty('--p2', String(p2));
+      section.style.setProperty('--p3', String(p3));
+    };
+
+    const onScroll = () => {
+      if (raf) cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(update);
+    };
+
+    update();
+    container.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      container.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      section.style.removeProperty('--p1');
+      section.style.removeProperty('--p2');
+      section.style.removeProperty('--p3');
+    };
+  }, []);
+
   return (
     <div className="container">
       <div className="containerExperience" ref={scrollRef} data-scroll-container>
@@ -319,30 +377,63 @@ export default function Experience() {
           </div>
         </section>
 
-        <section className="principles" data-scroll-section>
-          <div className="principlesHeader">
-            <p className="kicker">Méthode</p>
-            <h2 className="principlesTitle">Trois règles simples</h2>
-          </div>
+        <section className="principles" data-scroll-section ref={principlesRef}>
+          <div className="principlesSticky">
+            <div className="principlesDeck">
+              <article className="principleCard card1" data-rank="A" data-suit="♥" data-suit-name="hearts">
+                <span className="cardCorner tl" aria-hidden="true">
+                  <span className="rank">A</span>
+                  <span className="suit">♥</span>
+                </span>
+                <span className="cardCorner br" aria-hidden="true">
+                  <span className="rank">A</span>
+                  <span className="suit">♥</span>
+                </span>
+                <div className="cardCenter">
+                  <p className="kicker">Méthode</p>
+                  <h2 className="principlesTitle">Trois règles simples</h2>
+                  <p className="principleText">
+                    <br/>Une hiérarchie claire, <br/>peu de texte, <br/>et des choix typographiques <br/>clairs.
+                  </p>
+                </div>
+              </article>
 
-          <div className="principlesGrid">
-            <div className="principle">
-              <p className="principleTitle">1. Lisible d’abord</p>
-              <p className="principleText">
-                Une hiérarchie claire, peu de texte, et des choix typographiques nets.
-              </p>
-            </div>
-            <div className="principle">
-              <p className="principleTitle">2. Sensation ensuite</p>
-              <p className="principleText">
-                Micro‑interactions, easing, timing. Les animations racontent quelque chose.
-              </p>
-            </div>
-            <div className="principle">
-              <p className="principleTitle">3. Perf toujours</p>
-              <p className="principleText">
-                Smooth sur desktop, solide sur mobile. Pas d’effet si ça lag.
-              </p>
+              <article className="principleCard card2" data-rank="K" data-suit="♣" data-suit-name="clubs">
+                <span className="cardCorner tl" aria-hidden="true">
+                  <span className="rank">K</span>
+                  <span className="suit">♣</span>
+                </span>
+                <span className="cardCorner br" aria-hidden="true">
+                  <span className="rank">K</span>
+                  <span className="suit">♣</span>
+                </span>
+                <div className="cardCenter">
+                  <p className="principleTitle">Sensation ensuite</p>
+                  <p className="principleText">
+                    <br/>Micro‑interactions, <br/>easing, <br/>timing. <br/><br/>Les animations doivent raconter quelque chose.
+                  </p>
+                </div>
+              </article>
+
+              <article className="principleCard card3" data-rank="Q" data-suit="♠" data-suit-name="spades">
+                <span className="cardCorner tl" aria-hidden="true">
+                  <span className="rank">Q</span>
+                  <span className="suit">♠</span>
+                </span>
+                <span className="cardCorner br" aria-hidden="true">
+                  <span className="rank">Q</span>
+                  <span className="suit">♠</span>
+                </span>
+                <div className="cardCenter">
+                  <p className="principleTitle">Perf toujours</p>
+                  <p className="principleText">
+                    <br/>Smooth sur desktop, solide sur mobile.
+                  </p>
+                  <p className="principleText">
+                    <br/>Pas d’effet si ça lag.
+                  </p>
+                </div>
+              </article>
             </div>
           </div>
         </section>
