@@ -33,6 +33,7 @@
   background-image: radial-gradient(rgba(0,0,0,0.06) 1px, transparent 1px);
   background-size: 18px 18px;
   border-radius: 22px;
+  margin-bottom: 20vh;
 }
 
 .heroIntro{
@@ -145,23 +146,27 @@
 }
 
 .fact{
-  border: 1px solid rgba(0,0,0,0.10);
+  /* border: 1px solid rgba(0,0,0,0.10); */
   border-radius: 16px;
   padding: 14px 14px 12px;
-  background: rgba(255,255,255,0.72);
-  backdrop-filter: blur(6px);
+  /* background: rgba(255,255,255,0.72); */
+  background-color: none;
+  /* backdrop-filter: blur(6px); */
 }
 
 .factLabel{
   display: inline-block;
-  font-size: 12px;
+  font-size: 20px;
   opacity: 0.7;
   margin-bottom: 8px;
+  color: #555555;
+  font-weight: 800;
 }
 
 .fact p{
   margin: 0;
   line-height: 1.35;
+  font-weight: 200;
 }
 
 /* --- Circular SVG text --- */
@@ -186,6 +191,12 @@
   letter-spacing: 0.18em;
   text-transform: uppercase;
   fill: rgba(255,255,255,0.8);
+}
+
+.arrow_height{
+  margin-top: -31vh;
+  margin-left: 5vh;
+  rotate: 20deg;
 }
 
 /* --- About / text blocks (Max Milkin-like) --- */
@@ -244,6 +255,52 @@
 
 .nowrap{
   white-space: nowrap;
+}
+
+/* --- Word stretch + weight (scroll-driven) --- */
+.stretchWord{
+  display: inline-block;
+  transform-origin: left center;
+  will-change: transform;
+  /* JS sets these */
+  --t: 0;
+  --sx: 1;
+  transform: scaleX(var(--sx));
+}
+
+.stretchWord .ch{
+  display: inline-block;
+  /* fallback if variable font is not available */
+  font-weight: 600;
+}
+
+/* Make the CSS variables animatable/smoother when JS updates them */
+@property --t {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --sx {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+@supports (font-variation-settings: normal){
+  .stretchWord .ch{
+    --wght-min: 600;
+    /* per-letter max comes from class */
+    --wght-max: 900;
+    font-variation-settings: 'wght' calc(
+      var(--wght-min) + (var(--wght-max) - var(--wght-min)) * var(--t)
+    );
+  }
+
+  /* intensity mapping (edges < near < mid) */
+  .stretchWord .ch--edge{ --wght-max: 720; }
+  .stretchWord .ch--near{ --wght-max: 860; }
+  .stretchWord .ch--mid { --wght-max: 980; }
 }
 
 /* --- Principles --- */

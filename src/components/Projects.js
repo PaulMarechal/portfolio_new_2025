@@ -149,3 +149,5 @@ function Projets() {
 }
 
 export default Projets;
+
+// Essayer avec ça pour les cards : https://codepen.io/Kan3an/pen/xbGewKN
