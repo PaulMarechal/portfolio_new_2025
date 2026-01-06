@@ -1,3 +1,45 @@
+.scatterBlock{
+  position: relative;
+  display: inline-block;
+  max-width: 70ch;
+  line-height: 1.35;
+}
+
+/* The hidden, normal-flow text used for measuring final positions */
+.scatterMeasure{
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+  white-space: pre-wrap;
+
+}
+
+/* The visible layer containing absolutely positioned letters */
+.scatterLayer{
+  position: relative;
+  display: block;
+  min-height: 1.35em; /* will be overwritten by JS with exact height */
+}
+
+.scatterCh{
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform, opacity;
+  transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0);
+  transition: opacity 120ms linear;
+}
+
+/* Preserve spaces visually (keeps widths) */
+.scatterCh.space{
+  white-space: pre;
+}
+
+/* Optional: slightly fade in as it assembles */
+.scatterCh{
+  opacity: var(--a, 1);
+}
 .container{
   overflow: hidden;
   height: 100vh;
@@ -197,6 +239,12 @@
   margin-top: -31vh;
   margin-left: 5vh;
   rotate: 20deg;
+}
+
+.large_arrow_right{
+  margin-top: 3vw;
+  margin-left: 20vw;
+  rotate: -30deg;
 }
 
 /* --- About / text blocks (Max Milkin-like) --- */
@@ -587,10 +635,10 @@
   pointer-events: none;
 }
 
-.gallerySide.corner-tr{ top: 12px; right: 12px; }
-.gallerySide.corner-tl{ top: 12px; left: 12px; }
-.gallerySide.corner-br{ bottom: 12px; right: 12px; }
-.gallerySide.corner-bl{ bottom: 12px; left: 12px; }
+.gallerySide.corner-tr{ top: -10px; right: -90px; }
+.gallerySide.corner-tl{ top: 30px; left: -50px; }
+.gallerySide.corner-br{ bottom: -12px; right: -70px; }
+.gallerySide.corner-bl{ bottom: 12px; left: -70px; }
 
 .gallerySideTitle{
   margin: 0 0 8px;
@@ -679,4 +727,43 @@
 .containerExperience section{
   opacity: 1 !important;
   visibility: visible !important;
+}
+
+/* Projects intro (centers the scattered sentence in the viewport) */
+.projectsIntro{
+  /* make it a real "pause" screen */
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(20px, 4vw, 40px) clamp(22px, 4vw, 56px);
+}
+
+.projectsIntro .sectionHeader{
+  margin-bottom: 0;
+  justify-items: center;
+  text-align: center;
+  width: 100%;
+  margin-top: -50vw;
+}
+
+.projectsIntro .sectionHeader h2{
+  margin-bottom: 10px;
+}
+
+.projectsIntro .sectionHeader p{
+  margin: 0;
+  max-width: 70ch;
+}
+
+.scatterBlock{
+  position: relative;
+  display: inline-block;
+  max-width: 70ch;
+  line-height: 1.35;
+
+  /* + gros */
+  font-size: clamp(22px, 2.5vw, 35px);
+  letter-spacing: 0.02em;
+  width: 50vw;
 }

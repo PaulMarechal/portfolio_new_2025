@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import LocomotiveScroll from 'locomotive-scroll';
 import 'locomotive-scroll/dist/locomotive-scroll.css';
 import './experience.css';
@@ -23,11 +23,45 @@ function CircularText() {
   );
 }
 
+function ScatterText({ text, className = '' }) {
+  const wrapRef = useRef(null);
+  const measureRef = useRef(null);
+  const layerRef = useRef(null);
+
+  // Render letters including spaces/newlines
+  const chars = useMemo(() => Array.from(text), [text]);
+
+  return (
+    <span className={`scatterBlock ${className}`} ref={wrapRef} data-scatter>
+      <span className="scatterMeasure" ref={measureRef} aria-hidden="true">
+        {chars.map((ch, i) => (
+          <span key={`m-${i}`} className={ch === ' ' ? 'space' : ''}>
+            {ch === ' ' ? '\u00A0' : ch}
+          </span>
+        ))}
+      </span>
+
+      <span className="scatterLayer" ref={layerRef} aria-label={text}>
+        {chars.map((ch, i) => (
+          <span
+            key={`v-${i}`}
+            className={`scatterCh ${ch === ' ' ? 'space' : ''}`}
+            data-idx={i}
+          >
+            {ch === ' ' ? '\u00A0' : ch}
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}
+
 export default function Experience() {
   const scrollRef = useRef(null);
   const locoRef = useRef(null);
   const stretchRef = useRef(null);
   const principlesRef = useRef(null);
+  const scatterRef = useRef(null);
 
   // Asset base path: works in CRA (PUBLIC_URL) and Vite (import.meta.env.BASE_URL)
   const getBase = () => {
@@ -300,6 +334,156 @@ export default function Experience() {
     };
   }, []);
 
+  // Scatter letters -> assemble on scroll (for the Projects intro sentence)
+  useEffect(() => {
+    const container = scrollRef.current;
+    const wrap = scatterRef.current;
+    if (!container || !wrap) return;
+
+    const measure = wrap.querySelector('.scatterMeasure');
+    const layer = wrap.querySelector('.scatterLayer');
+    if (!measure || !layer) return;
+
+    const visChars = Array.from(layer.querySelectorAll('.scatterCh'));
+    const measChars = Array.from(measure.querySelectorAll('span'));
+
+    // Deterministic pseudo-random for stable scatter
+    const rand = (seed) => {
+      const x = Math.sin(seed) * 10000;
+      return x - Math.floor(x);
+    };
+
+    let raf = 0;
+    let prepared = false;
+
+    const prep = () => {
+      // Ensure the measure layer matches the font/styles of the visible one
+      const wrapRect = wrap.getBoundingClientRect();
+      const mRect = measure.getBoundingClientRect();
+
+      // Set exact height so layout is stable
+      const h = Math.max(1, mRect.height);
+      layer.style.minHeight = `${h}px`;
+
+      // Compute target positions relative to the wrapper
+      for (let i = 0; i < visChars.length; i++) {
+        const v = visChars[i];
+        const m = measChars[i];
+        if (!v || !m) continue;
+
+        const r = m.getBoundingClientRect();
+        const tx = r.left - wrapRect.left;
+        const ty = r.top - wrapRect.top;
+
+        // Place each char at its final (target) position
+        v.style.left = `${tx}px`;
+        v.style.top = `${ty}px`;
+
+        // Initial scatter offset (bigger for non-space chars)
+        const isSpace = v.classList.contains('space');
+        const s = i * 97.13;
+        const rx = (rand(s + 1.1) - 0.5);
+        const ry = (rand(s + 2.2) - 0.5);
+
+        // Use the scroll container size so letters can scatter in a large area
+        const cRect = container.getBoundingClientRect();
+
+        // Bigger scatter so the effect is noticeable as soon as the section approaches
+        const spreadX = isSpace ? 0 : Math.min(760, Math.max(180, cRect.width * 0.65));
+        const spreadY = isSpace ? 0 : Math.min(420, Math.max(140, cRect.height * 0.50));
+
+        v.dataset.dx0 = String(rx * spreadX);
+        v.dataset.dy0 = String(ry * spreadY);
+      }
+
+      prepared = true;
+    };
+
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    // Slight easing so you can perceive the movement more clearly
+    const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+
+    const update = () => {
+      raf = 0;
+      if (!prepared) prep();
+
+      const cRect = container.getBoundingClientRect();
+      const wRect = wrap.getBoundingClientRect();
+
+      // Start a bit later so when you reach the section for the first time
+      // the sentence is still scattered.
+      const focusY = cRect.top + cRect.height * 0.10;
+      const blockCenterY = wRect.top + wRect.height * 0.5;
+
+      // Slightly tighter active range => avoids assembling too early
+      const range = Math.min(640, cRect.height * 0.18);
+      const dist = Math.abs(blockCenterY - focusY);
+
+      // Keep a readable pause once assembled (but not too long)
+      const hold = Math.min(200, range * 0.34);
+
+      // 1 inside hold, then fades out linearly until `range`
+      const raw = dist <= hold ? 1 : 1 - (dist - hold) / (range - hold);
+      const t = ease(clamp01(raw));
+
+      // Move each letter from scattered offset -> 0
+      for (const v of visChars) {
+        const dx0 = Number(v.dataset.dx0 || 0);
+        const dy0 = Number(v.dataset.dy0 || 0);
+
+        // When you leave the assembled state, push letters much farther away
+        // (so the end of the animation feels more dramatic)
+        const out = 1 - t; // 0 (assembled) -> 1 (fully scattered)
+        const fly = 1 + out * 2.8; // up to ~3.8x farther at the end
+
+        const dx = dx0 * out * fly;
+        const dy = dy0 * out * fly;
+
+        v.style.setProperty('--dx', `${dx}px`);
+        v.style.setProperty('--dy', `${dy}px`);
+        v.style.setProperty('--a', String(0.30 + 0.70 * t));
+      }
+    };
+
+    const onScroll = () => {
+      if (raf) cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(update);
+    };
+
+    // Prepare once after paint + update as you scroll
+    requestAnimationFrame(() => {
+      prep();
+      update();
+    });
+
+    container.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+
+    // If fonts/images shift layout, re-prep once everything is loaded
+    const onLoad = () => {
+      prepared = false;
+      onScroll();
+    };
+    window.addEventListener('load', onLoad);
+
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      container.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('load', onLoad);
+
+      // cleanup vars
+      for (const v of visChars) {
+        v.style.removeProperty('--dx');
+        v.style.removeProperty('--dy');
+        v.style.removeProperty('--a');
+        v.style.left = '';
+        v.style.top = '';
+      }
+      layer.style.minHeight = '';
+    };
+  }, []);
+
   // Principles: scroll-driven “deal cards” motion (left / up / right)
   useEffect(() => {
     const container = scrollRef.current;
@@ -458,6 +642,11 @@ export default function Experience() {
                 y a de l’animation, de la 3D, ou des détails qui doivent rester fluides sur mobile. Ne pas 
                 faire de la 3D uniquement pour en faire mais pour provoquer une sensation ou une réelle valeur ajoutée... 
               </p>
+
+                <svg class="arrow-annotation large_arrow_right" width="66" height="180" viewBox="0 0 86 244" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M21.3087 31.6223C22.1318 34.3498 23.9706 36.4409 25.8818 38.3898C27.2119 39.7332 28.6183 40.9988 30.0938 42.1802C30.3351 42.6714 30.8665 42.8451 31.2245 43.221C32.3283 44.3881 33.1057 45.8127 34.1875 46.9972C34.5313 47.3731 34.9255 47.629 35.4711 47.5216C35.8796 47.5784 36.2344 47.4252 36.3022 47.0304C36.3779 46.5913 35.8528 46.7872 35.6604 46.5882C35.5815 46.5045 35.4317 46.4887 35.3134 46.4413C34.8404 45.6406 34.4036 44.8177 33.8942 44.0407C33.183 42.9557 32.0729 42.2339 31.2623 41.231C31.0952 41.0241 30.9201 40.7572 30.589 40.7398L30.5495 40.7999L30.5905 40.7414C30.0307 39.9012 29.277 39.2347 28.5673 38.5303C28.1668 38.1371 27.864 37.608 27.2758 37.4248C26.429 36.3035 25.3441 35.3795 24.6203 34.154C23.8964 32.9284 22.7863 31.845 22.9566 30.1945C23.0197 29.5865 22.7879 28.9548 22.7674 28.3309C22.7169 26.7816 22.3605 25.2212 23.0417 23.6971C23.2893 23.1412 23.3414 22.4921 23.4596 21.8809C23.6977 20.6332 24.0447 19.4013 24.3806 18.1883C24.6959 17.0559 25.035 15.8983 25.4686 14.7801C25.7462 14.0631 26.0821 13.3587 26.2871 12.6069C26.6592 11.2566 27.4225 10.0563 27.741 8.69014C28.121 8.43587 28.3402 8.06946 28.5421 7.66199C28.7439 7.25452 28.8859 6.8581 29.1729 6.50117C29.8036 5.71149 30.3918 4.89655 30.958 4.06424C31.2276 3.66782 31.2355 3.11663 31.6849 2.80076C32.4828 1.88158 33.3186 1.01294 34.5234 0.627575C34.8072 0.616519 34.9823 0.487013 35.0548 0.0921761C34.197 0.417522 33.4148 -0.291605 32.6137 0.149033C32.456 0.254849 32.4403 0.54229 32.169 0.509124C32.065 0.480695 32.0113 0.537553 31.9877 0.624417C31.5462 0.88185 31.3569 1.35408 31.0415 1.72996C29.4141 3.45935 27.8593 5.23453 27.1276 7.57355C27.068 7.77368 26.9712 7.96071 26.8422 8.12474C26.0537 9.10393 25.7493 10.35 25.0839 11.4035C24.3963 12.4901 24.5477 13.8704 23.9501 15.0044C23.477 15.2681 23.3524 15.7388 23.1852 16.211C22.7248 17.5108 22.7295 18.8785 22.5308 20.2162C22.2154 20.6553 21.8054 21.0864 21.7944 21.6234C21.755 23.457 21.0201 25.158 20.9034 26.9932C20.8056 28.5583 21.2598 30.0177 21.2961 31.537C21.2955 31.5659 21.2998 31.5947 21.3087 31.6223ZM21.9048 24.6526L21.93 24.6842L21.8906 24.7521C21.8906 24.7189 21.9 24.6858 21.9048 24.6526ZM34.0472 0.378039C34.0472 0.363825 34.0472 0.352769 34.0472 0.336975C34.0563 0.343286 34.0665 0.348085 34.0771 0.351189C34.0614 0.360665 34.0519 0.368563 34.0377 0.378039H34.0472ZM32.2258 0.551767C32.2048 0.546914 32.1846 0.538928 32.1659 0.528076L32.2258 0.551767Z" fill="#F43326"></path>
+                    <path d="M84.9727 202.95C85.1825 202.174 84.364 201.29 83.6166 201.48C83.0142 201.637 82.4244 201.824 81.7905 201.865C81.1565 201.906 80.7576 201.672 80.469 201.118C79.4708 199.193 78.4852 197.26 77.435 195.363C76.4336 193.558 75.3755 191.782 74.3111 190.013C72.4881 186.983 69.9761 184.516 67.6249 181.921C67.1975 181.447 66.8522 181.018 66.9562 180.354C67.0614 180.133 67.1712 179.912 67.2858 179.691C67.5255 179.497 67.6942 179.285 67.4924 178.939C66.9925 179.176 66.7922 179.58 66.6487 180.027C66.3239 180.079 66.1268 180.343 65.8603 180.501C65.5449 180.501 65.3982 180.747 65.2295 180.961C64.9661 181.126 64.7564 181.308 65.0639 181.618C65.4692 182.965 66.4548 183.871 67.4482 184.776C67.5634 185.419 68.2998 185.517 68.5521 186.04C68.5709 186.201 68.6434 186.351 68.7579 186.466C68.8723 186.58 69.0221 186.653 69.1829 186.672C69.3985 186.978 69.6652 187.245 69.9713 187.461C70.4286 188.477 71.2818 189.214 71.8511 190.146C72.4266 191.138 73.1914 192.007 73.6503 193.079C73.8569 193.562 74.1013 194.06 74.535 194.412C74.5192 195.083 75.0853 195.456 75.3582 195.979C76.1466 197.501 76.9903 198.995 77.8308 200.492C78.3811 201.476 78.3291 201.598 77.2095 201.69C77.1653 201.69 77.1259 201.743 77.0833 201.773C76.104 201.915 75.1058 201.914 74.1329 202.042C72.0545 202.317 70.0218 201.87 67.9671 201.824C67.6264 201.824 67.3773 201.489 67.0114 201.524C65.7026 201.647 64.43 201.431 63.1732 201.094C62.9534 201.015 62.7297 200.948 62.503 200.892C60.3851 200.492 58.3004 199.929 56.2173 199.4C53.2669 198.649 50.3574 197.714 47.4338 196.849C44.857 196.086 42.1826 195.664 39.5649 195.034C37.9674 194.649 36.3321 194.56 34.7205 194.298C32.8755 193.995 31.0273 193.627 29.1681 193.509C27.4966 193.407 25.8818 192.972 24.215 192.893C22.9171 192.829 21.6651 192.458 20.394 192.21C18.4695 191.813 16.5925 191.213 14.7943 190.419C13.5123 189.871 12.4289 188.988 11.1674 188.391C10.9482 187.668 10.3111 187.359 9.7592 186.97C9.59046 186.455 9.15207 186.133 8.84299 185.722C7.89682 184.459 7.00428 183.15 6.32935 181.723C5.62261 180.209 5.00395 178.655 4.47645 177.069C3.90629 175.411 3.47638 173.709 3.19125 171.979C2.96417 170.567 2.52105 169.199 2.43589 167.735C2.30659 165.508 1.94074 163.286 1.86662 161.053C1.77201 158.191 1.92655 155.322 1.81301 152.461C1.69947 149.601 2.37282 146.75 2.17255 143.878C2.22306 143.821 2.26312 143.757 2.29082 143.686C2.61567 141.997 2.53367 140.269 2.69925 138.561C2.95629 135.921 3.43883 133.294 3.44198 130.628C3.95606 129.941 3.62806 129.136 3.75737 128.395C3.79783 128.332 3.81717 128.258 3.81257 128.184C3.97026 127.552 3.98761 126.906 4.04911 126.262C4.17684 124.94 4.34714 123.622 4.47803 122.301C4.63572 120.748 5.10881 119.229 4.98581 117.646C5.25389 115.863 5.69227 114.099 5.61658 112.276C5.64099 112.236 5.65508 112.191 5.65758 112.144C6.16851 111.555 5.79478 110.827 5.96193 110.189C6.43501 108.39 6.40662 106.534 6.61162 104.707C6.84562 104.427 6.98774 104.083 7.01848 103.72C7.24661 101.363 7.47473 99.0073 7.70286 96.6519C8.23271 94.7899 8.25007 92.8457 8.61749 90.9663C8.97073 90.5304 8.70106 90.0013 8.84299 89.518C9.2656 88.0745 9.36968 86.5646 9.67246 85.0958C9.94842 83.7534 10.1723 82.3873 10.3837 81.0259C10.8394 80.6231 10.6092 80.0419 10.7511 79.5539C11.1406 78.2162 11.4576 76.8564 11.8045 75.506C12.6466 72.3868 13.4918 69.2692 14.4979 66.1989L14.4253 66.1547L14.4916 66.2037C14.7928 65.1976 15.0987 64.1932 15.3936 63.1855C15.8351 61.6746 16.2125 60.1479 16.5258 58.6054C17.1566 58.2896 17.0431 57.5757 17.3253 57.0703C17.9861 55.889 18.3235 54.5781 18.5869 53.2515C19.0213 52.6505 19.3283 51.9668 19.4889 51.2425C19.9225 49.0314 20.7757 46.9514 21.3418 44.7861C21.8622 42.7914 22.9029 40.8709 22.2044 38.6788C22.0467 38.1955 21.9379 38.1276 21.5578 38.3835L21.2787 38.4198C20.8277 38.6836 20.3168 38.9915 20.342 39.5475C20.4524 41.9828 19.6261 44.325 19.6734 46.7493L19.727 46.7824L19.6939 46.8014L19.6876 46.7524C19.3154 47.4568 18.8692 48.1896 18.825 48.9635C18.7509 50.2539 18.3519 51.432 17.9577 52.626C17.6727 52.9296 17.5166 53.3323 17.5224 53.7489C17.4814 55.4057 16.4848 56.6929 15.9045 58.1395L15.7468 58.288C15.403 58.457 15.3731 58.8313 15.2154 59.1187C14.7423 59.9874 14.7155 61.0061 14.3323 61.9063C14.0559 62.5728 13.8411 63.2632 13.6905 63.9689C13.4492 64.0921 13.4476 64.3227 13.3751 64.5533C13.0392 65.7141 13.0865 66.9602 12.574 68.0784C12.287 68.4543 12.1829 68.8965 12.1009 69.3513C11.5474 71.0728 10.8599 72.7643 10.4688 74.5237C9.62989 78.2952 8.39514 81.9782 7.98356 85.8476C7.79275 87.6291 7.4679 89.3964 7.20455 91.17C6.95381 91.5522 7.15724 91.9944 7.04685 92.3956C6.66366 92.9484 7.2692 93.5011 7.06578 94.0334C6.72043 94.9431 7.03898 96.017 6.35616 96.8462C6.27101 96.9504 6.28993 97.1415 6.25996 97.2916C6.05496 97.4069 6.14485 97.6074 6.11489 97.7748C5.82316 98.1634 6.0455 98.6182 5.9572 99.0383C5.68439 99.2594 5.87362 99.5706 5.7995 99.828C5.49673 100.281 5.70173 100.776 5.67965 101.249C5.66343 101.301 5.65131 101.354 5.64339 101.407C5.32565 102.806 5.16695 104.237 5.17031 105.672C4.65871 108.064 4.34228 110.493 4.22414 112.937C4.05544 113.365 3.95693 113.819 3.93242 114.279C3.74791 116.19 3.34106 118.069 3.14395 119.982C3.02095 121.173 2.69452 122.351 2.68033 123.556C2.65825 125.387 2.34128 127.189 2.1142 128.991C1.74205 131.928 1.44558 134.874 1.116 137.814C0.832152 140.352 0.570384 142.902 0.58773 145.465C0.307036 146.664 0.412691 147.897 0.341729 149.108C0.262882 150.411 0.221879 151.73 0.0925703 153.024C0.00899267 153.848 0.160377 154.628 0.130415 155.429C0.0894149 156.512 -0.0272749 157.597 0.00584072 158.678C0.0626104 160.69 0.163534 162.7 0.321228 164.706C0.414267 165.873 0.478917 167.056 0.661842 168.204C1.00246 170.272 1.29262 172.344 1.7657 174.398C2.12113 176.017 2.56171 177.616 3.08559 179.189C3.86144 181.452 4.84072 183.646 6.32147 185.612C7.64609 187.373 8.96126 189.099 10.7369 190.429C11.5711 191.061 12.4431 191.648 13.4051 192.019C14.6319 192.493 15.9282 192.801 17.1897 193.178C19.1798 193.771 21.1588 194.36 23.2672 194.456C24.5288 194.515 25.8376 194.537 27.0724 194.793C28.807 195.151 30.5574 195.123 32.2857 195.385V195.353L32.2715 195.379C32.3788 195.536 32.5475 195.495 32.6989 195.517C35.2646 195.892 37.8286 196.252 40.377 196.756C42.7786 197.23 45.0889 198.005 47.448 198.611C49.2788 199.085 51.0749 199.679 52.912 200.145C54.1878 200.461 55.514 200.676 56.7298 201.164C58.8713 202.024 61.1452 202.247 63.3529 202.794C64.7548 203.141 66.2734 202.926 67.587 203.692C67.6832 203.747 67.9024 203.751 67.9576 203.692C68.2966 203.277 68.6893 203.488 69.0977 203.509C69.9839 203.556 70.8655 203.88 71.7407 203.716C73.0479 203.47 74.3536 203.632 75.6593 203.577C76.0248 203.577 76.388 203.519 76.7348 203.403C77.4176 203.403 78.1004 203.428 78.7848 203.421C78.968 203.416 79.1499 203.451 79.3178 203.525C79.4857 203.598 79.6354 203.708 79.7562 203.845C80.3744 204.512 80.972 205.196 81.6138 205.835C81.7428 205.945 81.8407 206.086 81.8977 206.246C81.9547 206.405 81.9689 206.577 81.9387 206.744C81.8031 207.108 81.3647 207.269 81.3079 207.691C80.2642 208.371 79.3988 209.291 78.7848 210.376C77.2079 211.701 76.1135 213.419 74.8803 215.03C72.8303 217.696 71.2282 220.635 69.4872 223.492C69.0141 223.99 68.7618 224.598 68.5411 225.23C67.6123 226.748 66.5699 228.208 65.7925 229.799C65.097 231.22 64.0342 232.421 63.4964 233.918C63.4854 233.918 63.4744 233.934 63.4649 233.96L61.1626 237.076L60.9686 237.37C60.5685 237.728 60.2431 238.162 60.0114 238.646L58.0071 240.548C57.3385 240.706 57.0783 241.461 56.4302 241.653C55.5471 241.811 54.6656 241.969 53.7841 242.127C53.5349 242.173 53.4577 242.351 53.4687 242.59C53.4797 242.795 53.5665 242.971 53.7699 242.985C54.8864 243.062 55.9776 243.021 56.908 242.261C58.22 241.762 59.1961 240.801 60.1928 239.869C60.6564 239.438 61.243 239.12 61.4843 238.482C61.8611 238.277 62.1437 237.933 62.2727 237.523C62.7283 237.125 63.1031 236.642 63.3766 236.102C63.5432 235.979 63.6937 235.836 63.8244 235.676C65.2673 233.354 66.8979 231.148 68.0995 228.677C69.9399 225.936 71.6246 223.093 73.1457 220.162C73.1599 220.162 73.1741 220.143 73.1851 220.111C74.207 218.818 75.355 217.611 75.9842 216.044C76.3882 215.636 76.7095 215.153 76.9304 214.623C77.271 214.427 77.6621 214.234 77.8213 213.887C78.2834 212.882 78.9993 212.086 79.7625 211.319C80.0779 211.303 80.1662 211.055 80.3034 210.845C80.644 210.313 80.9957 209.787 81.3426 209.266C82.2036 208.225 83.44 207.686 84.487 206.897C84.6447 206.857 84.6305 206.717 84.6637 206.603C85.009 206.216 85.1052 205.775 84.6069 205.508C83.9919 205.178 83.4873 204.698 82.8817 204.368C82.9558 204.153 82.8218 203.877 83.0694 203.71C83.6733 203.383 84.4886 203.583 84.9727 202.966V202.95ZM53.9071 242.47C53.9071 242.47 53.9071 242.484 53.9071 242.49H53.8708L53.9071 242.47ZM1.8682 169.442H1.88397V169.471C1.87786 169.462 1.87258 169.452 1.8682 169.442ZM84.1606 206.748H84.1795C84.176 206.757 84.1717 206.765 84.1669 206.774C84.1608 206.763 84.157 206.752 84.1559 206.74L84.1606 206.748ZM18.5632 53.2151L18.5948 53.2451L18.5632 53.2151ZM12.6355 68.0957L12.5898 68.061L12.6355 68.0957ZM62.2649 236.1V236.118H62.2254C62.2392 236.111 62.2534 236.105 62.268 236.1H62.2649Z" fill="#F43326"></path>
+                </svg>
             </div>
 
             <div className="aboutRight">
@@ -551,27 +740,28 @@ export default function Experience() {
           </div>
         </section>
 
-        <section className="projects" data-scroll-section id="projects">
-          <div className="sectionHeader">
-            <h2>Projets</h2>
-            <p>
-              Quelques écrans et livrables. Les images bougent à des vitesses différentes (Locomotive)
-              pour créer du relief.
-            </p>
-          </div>
+        <section className="projectsIntro" data-scroll-section>
+            <div className="sectionHeader">
+                <h2>Projets</h2>
+                <p ref={scatterRef}>
+                    <ScatterText text={'Écrans, \nprototypes \net \nexpériences \ninteractives.'} />
+                </p>
+            </div>
+        </section>
 
+        <section className="projects" data-scroll-section id="projects">
           <div className="galleryGrid">
             {[
               {
                 src: asset('assets/images/carousel/portfolio_home.webp'),
-                title: 'Portfolio - Home',
+                title: 'Homepage Portfolio',
                 desc: 'Landing, narration visuelle.',
                 size: 'lg',
                 speed: -1.2,
               },
               {
                 src: asset('assets/images/carousel/devxr_immersif.webp'),
-                title: 'DevXR — Immersif',
+                title: 'DevXR Site immersif',
                 desc: 'Expérience 3D / WebXR.',
                 size: 'xl',
                 speed: 1.8,
@@ -589,7 +779,7 @@ export default function Experience() {
               },
               {
                 src: asset('assets/images/carousel/aerobay_home.webp'),
-                title: 'Aerobay — Home',
+                title: 'Homepage Aerobay',
                 desc: 'Structure, lisibilité.',
                 size: 'xl',
                 speed: 1.3,
@@ -598,14 +788,14 @@ export default function Experience() {
               },
               {
                 src: asset('assets/images/carousel/aerobay_intranet.webp'),
-                title: 'Aerobay — Intranet',
+                title: 'Aerobay Intranet',
                 desc: 'UI interne & composants.',
                 size: 'sm',
                 speed: -1.4,
               },
               {
                 src: asset('assets/images/carousel/devxr_classic.webp'),
-                title: 'DevXR — Classic',
+                title: 'DevXR site classic',
                 desc: 'Interface, interactions.',
                 size: 'md',
                 speed: 0.9,
@@ -626,7 +816,7 @@ export default function Experience() {
               },
               {
                 src: asset('assets/images/carousel/portfolio_old.webp'),
-                title: 'Portfolio — Old',
+                title: 'Portfolio (ancien)',
                 desc: 'Itérations, évolution.',
                 size: 'sm',
                 speed: 1.3,
@@ -676,14 +866,6 @@ export default function Experience() {
         </section>
 
         <section className="footerBlock" data-scroll-section>
-          <p className="footerCta">
-            Si tu veux, je peux ajouter :
-            <span className="pill">plus d’images</span>
-            <span className="pill">des vidéos</span>
-            <span className="pill">une timeline</span>
-            <span className="pill">des liens</span>
-            <span className="ctaTail">— en gardant un texte court.</span>
-          </p>
         </section>
       </div>
     </div>
