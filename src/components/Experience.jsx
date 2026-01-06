@@ -102,13 +102,27 @@ export default function Experience() {
 
     const apply = () => {
       raf = 0;
-      const top = container.scrollTop;
+      const cRect = container.getBoundingClientRect();
+      const cCenterY = cRect.top + cRect.height * 0.5;
+
       for (const el of targets()) {
         const speed = Number(el.getAttribute('data-scroll-speed'));
         if (!Number.isFinite(speed)) continue;
-        // Larger factor = stronger effect
-        const y = -top * (speed * 0.10);
-        el.style.transform = `translate3d(0, ${y}px, 0)`;
+
+        const r = el.getBoundingClientRect();
+        const elCenterY = r.top + r.height * 0.5;
+
+        // -1..1 approx (élément au-dessus/au-dessous du centre)
+        const rel = (elCenterY - cCenterY) / cRect.height;
+
+        // Amplitude max en px (évite les gros décalages et le recouvrement)
+        const maxShift = 90;
+        const y = -rel * speed * maxShift;
+
+        // Clamp fort (sécurité)
+        const yClamped = Math.max(-maxShift, Math.min(maxShift, y));
+
+        el.style.transform = `translate3d(0, ${yClamped}px, 0)`;
       }
     };
 
@@ -451,7 +465,7 @@ export default function Experience() {
             {[
               {
                 src: asset('assets/images/carousel/portfolio_home.webp'),
-                title: 'Portfolio — Home',
+                title: 'Portfolio - Home',
                 desc: 'Landing, narration visuelle.',
                 size: 'lg',
                 speed: -1.2,
@@ -460,22 +474,28 @@ export default function Experience() {
                 src: asset('assets/images/carousel/devxr_immersif.webp'),
                 title: 'DevXR — Immersif',
                 desc: 'Expérience 3D / WebXR.',
-                size: 'md',
-                speed: 1.6,
+                size: 'xl',
+                speed: 1.8,
+                pos: 'center',
+                // textSpeed removed
               },
               {
                 src: asset('assets/images/carousel/catacombes.webp'),
                 title: 'Catacombes',
                 desc: 'Rendu réaliste, ambiance.',
-                size: 'sm',
+                size: 'lg',
                 speed: -0.8,
+                pos: 'left',
+                // textSpeed removed
               },
               {
                 src: asset('assets/images/carousel/aerobay_home.webp'),
                 title: 'Aerobay — Home',
                 desc: 'Structure, lisibilité.',
                 size: 'xl',
-                speed: 1.1,
+                speed: 1.3,
+                pos: 'right',
+                // textSpeed removed
               },
               {
                 src: asset('assets/images/carousel/aerobay_intranet.webp'),
@@ -519,27 +539,32 @@ export default function Experience() {
                 size: 'xs',
                 speed: -1.0,
               },
-              {
-                src: asset('assets/images/carousel/work_.png'),
-                title: 'Work',
-                desc: 'Sélection de projets.',
-                size: 'md',
-                speed: 0.6,
-              },
-            ].map((item) => (
-              <figure
-                key={item.src}
-                className={`galleryCard size-${item.size}`}
-                data-scroll
-                data-scroll-speed={String(item.speed)}
-              >
-                <img className="galleryImg" src={item.src} alt={item.title} loading="lazy" />
-                <figcaption className="galleryCap">
-                  <h3>{item.title}</h3>
-                  <p>{item.desc}</p>
-                </figcaption>
-              </figure>
-            ))}
+            //   {
+            //     src: asset('assets/images/carousel/work_.png'),
+            //     title: 'Work',
+            //     desc: 'Sélection de projets.',
+            //     size: 'md',
+            //     speed: 0.6,
+            //   },
+            ].map((item, idx) => {
+              const pos = item.pos || (idx % 3 === 0 ? 'left' : idx % 3 === 1 ? 'center' : 'right');
+              return (
+                <div
+                  key={item.src}
+                  className={`galleryItem pos-${pos}`}
+                  data-scroll
+                  data-scroll-speed={String(Number(item.speed) || 0)}
+                >
+                  <figure className="galleryCard">
+                    <img className="galleryImg" src={item.src} alt={item.title} loading="lazy" />
+                  </figure>
+                  <div className="gallerySide">
+                    <h3 className="gallerySideTitle">{item.title}</h3>
+                    <p className="gallerySideDesc">{item.desc}</p>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </section>
 
