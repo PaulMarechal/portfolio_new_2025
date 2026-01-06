@@ -837,6 +837,7 @@ export default function Experience() {
             //   },
             ].map((item, idx) => {
               const pos = item.pos || (idx % 3 === 0 ? 'left' : idx % 3 === 1 ? 'center' : 'right');
+              const textSpeed = (Number(item.speed) || 0) * 0.78;
               return (
                 <div
                   key={item.src}
@@ -849,11 +850,13 @@ export default function Experience() {
                       <img className="galleryImg" src={item.src} alt={item.title} loading="lazy" />
                     </figure>
                     <div
-                      className="gallerySide"
-                      data-pref-corner={(() => {
-                        const prefs = ['tr', 'br', 'tl', 'bl'];
-                        return prefs[idx % prefs.length];
-                      })()}
+                        className="gallerySide"
+                        data-scroll
+                        data-scroll-speed={String(textSpeed)}
+                        data-pref-corner={(() => {
+                            const prefs = ['tr', 'br', 'tl', 'bl'];
+                            return prefs[idx % prefs.length];
+                        })()}
                     >
                       <h3 className="gallerySideTitle">{item.title}</h3>
                       <p className="gallerySideDesc">{item.desc}</p>
