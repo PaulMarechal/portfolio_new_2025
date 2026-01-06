@@ -148,6 +148,105 @@ export default function Experience() {
     };
   }, []);
 
+  // Auto-place gallery labels into a corner (semi-random controlled via data-pref-corner)
+  useEffect(() => {
+    const container = scrollRef.current;
+    if (!container) return;
+
+    const wraps = () => Array.from(container.querySelectorAll('.galleryCardWrap'));
+    let raf = 0;
+
+    const setCorner = (sideEl, corner) => {
+      sideEl.dataset.corner = corner;
+      sideEl.classList.remove('corner-tr', 'corner-tl', 'corner-br', 'corner-bl');
+      sideEl.classList.add(`corner-${corner}`);
+    };
+
+    const apply = () => {
+      raf = 0;
+      const cRect = container.getBoundingClientRect();
+      const pad = 12;
+
+      for (const wrap of wraps()) {
+        const side = wrap.querySelector('.gallerySide');
+        const card = wrap.querySelector('.galleryCard');
+        if (!side || !card) continue;
+
+        // Measure
+        const sideRect = side.getBoundingClientRect();
+        const r = card.getBoundingClientRect();
+
+        const sideW = sideRect.width;
+        const sideH = sideRect.height;
+
+        const rightSpace = cRect.right - r.right;
+        const leftSpace = r.left - cRect.left;
+        const topSpace = r.top - cRect.top;
+        const bottomSpace = cRect.bottom - r.bottom;
+
+        const canRight = rightSpace >= sideW + pad;
+        const canLeft = leftSpace >= sideW + pad;
+        const canTop = topSpace >= sideH + pad;
+        const canBottom = bottomSpace >= sideH + pad;
+
+        // Semi-random controlled: start from a deterministic preferred corner per item
+        const pref = (side.getAttribute('data-pref-corner') || 'tr').toLowerCase();
+        let corner = ['tr', 'tl', 'br', 'bl'].includes(pref) ? pref : 'tr';
+
+        const fits = (c) => {
+          const v = c.startsWith('t') ? canTop : canBottom;
+          const h = c.endsWith('r') ? canRight : canLeft;
+          return v && h;
+        };
+
+        // Try preferred first, then the other corners
+        const order = ['tr', 'br', 'tl', 'bl'];
+        const candidates = [corner, ...order.filter((c) => c !== corner)];
+
+        const found = candidates.find(fits);
+        if (found) {
+          corner = found;
+        } else {
+          // No perfect fit: pick the corner with the most available area
+          const score = (c) => {
+            const h = c.endsWith('r') ? rightSpace : leftSpace;
+            const v = c.startsWith('t') ? topSpace : bottomSpace;
+            return h * v;
+          };
+          corner = candidates.sort((a, b) => score(b) - score(a))[0] || corner;
+        }
+
+        setCorner(side, corner);
+      }
+    };
+
+    // 1) Replace onScroll with requestApply
+    const requestApply = () => {
+      if (raf) cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(apply);
+    };
+
+    // 2) Initial + listeners: only on resize, not on scroll
+    // Choose the corner once (after assets/layout are ready)
+    apply();
+
+    // Re-evaluate only on resize (not on scroll) so labels stay pinned
+    window.addEventListener('resize', requestApply);
+
+    // 3) Update after images load
+    const imgs = Array.from(container.querySelectorAll('.galleryImg'));
+    const onImgLoad = () => requestApply();
+    imgs.forEach((img) => img.addEventListener('load', onImgLoad));
+
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      // 4) Remove only resize listener
+      window.removeEventListener('resize', requestApply);
+      // 5) Keep removing load listeners on images
+      imgs.forEach((img) => img.removeEventListener('load', onImgLoad));
+    };
+  }, []);
+
   // Scroll-driven stretch + weight (peaks when the word is around the center of the scroll container)
   useEffect(() => {
     const container = scrollRef.current;
@@ -555,12 +654,20 @@ export default function Experience() {
                   data-scroll
                   data-scroll-speed={String(Number(item.speed) || 0)}
                 >
-                  <figure className="galleryCard">
-                    <img className="galleryImg" src={item.src} alt={item.title} loading="lazy" />
-                  </figure>
-                  <div className="gallerySide">
-                    <h3 className="gallerySideTitle">{item.title}</h3>
-                    <p className="gallerySideDesc">{item.desc}</p>
+                  <div className="galleryCardWrap">
+                    <figure className="galleryCard">
+                      <img className="galleryImg" src={item.src} alt={item.title} loading="lazy" />
+                    </figure>
+                    <div
+                      className="gallerySide"
+                      data-pref-corner={(() => {
+                        const prefs = ['tr', 'br', 'tl', 'bl'];
+                        return prefs[idx % prefs.length];
+                      })()}
+                    >
+                      <h3 className="gallerySideTitle">{item.title}</h3>
+                      <p className="gallerySideDesc">{item.desc}</p>
+                    </div>
                   </div>
                 </div>
               );

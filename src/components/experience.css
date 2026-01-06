@@ -540,18 +540,25 @@
 
 .galleryItem:hover{ z-index: 2; }
 
+/* Wrap image + overlay label so the label can stick to the image corners */
+.galleryCardWrap{
+  position: relative;
+  display: inline-block;
+}
+
 /* Image wrapper: no fixed height, keeps the screenshot's natural ratio */
 .galleryCard{
   position: relative;
+  display: block;
   flex: 0 0 auto;
   width: min(820px, 62vw);
   border-radius: 18px;
   overflow: hidden;
   will-change: transform;
 }
-.galleryItem.pos-left .galleryCard{ transform: rotate(-0.6deg); }
+/* .galleryItem.pos-left .galleryCard{ transform: rotate(-0.6deg); }
 .galleryItem.pos-center .galleryCard{ transform: rotate(0deg); }
-.galleryItem.pos-right .galleryCard{ transform: rotate(0.6deg); }
+.galleryItem.pos-right .galleryCard{ transform: rotate(0.6deg); } */
 
 .galleryItem.pos-left .gallerySide{ transform: translateY(6px); }
 .galleryItem.pos-right .gallerySide{ transform: translateY(6px); }
@@ -563,15 +570,26 @@
   object-fit: contain; 
 }
 
-/* Text column */
+/* Text overlay (sticks to an image corner) */
 .gallerySide{
-  flex: 0 1 auto;
+  position: absolute;
+  z-index: 2;
+
   width: fit-content;
   max-width: min(36ch, 32vw);
 
-  background: transparent;
-  will-change: transform;
+  background: rgba(255,255,255,0.96);
+  padding: clamp(10px, 1.2vw, 16px) clamp(12px, 1.6vw, 18px);
+  border-radius: 10px;
+  box-shadow: 0px 8px 22px rgba(0,0,0,0.14);
+
+  pointer-events: none;
 }
+
+.gallerySide.corner-tr{ top: 12px; right: 12px; }
+.gallerySide.corner-tl{ top: 12px; left: 12px; }
+.gallerySide.corner-br{ bottom: 12px; right: 12px; }
+.gallerySide.corner-bl{ bottom: 12px; left: 12px; }
 
 .gallerySideTitle{
   margin: 0 0 8px;
@@ -603,9 +621,14 @@
   }
 
   .gallerySide{
+    position: static;
+    pointer-events: auto;
     max-width: 65ch;
     width: 100%;
+    margin-top: 10px;
   }
+
+  .galleryCardWrap{ width: 100%; }
 
   .heroMeta{
     flex-direction: column;
