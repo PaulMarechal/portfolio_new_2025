@@ -568,6 +568,7 @@
   height: auto;
   display: block;
   object-fit: contain; 
+  transform: scaleX(-1);
 }
 
 /* Text overlay (sticks to an image corner) */
