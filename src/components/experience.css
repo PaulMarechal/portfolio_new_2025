@@ -43,6 +43,7 @@
 .container{
   overflow: hidden;
   height: 100vh;
+  padding: 0vh 5vh 5vh 5vh!important;
 }
 
 /* Scrollable zone (keeps your outer container intact) */
@@ -81,6 +82,7 @@
 .heroIntro{
   position: relative;
   padding-top: clamp(8px, 2vw, 18px);
+  margin-top: 7vw;
 }
 
 .bigTitle{
@@ -96,13 +98,22 @@
   align-items: center;
   gap: clamp(10px, 2vw, 18px);
   margin: clamp(10px, 2vw, 18px) 0;
+  overflow: hidden;
 }
 
 .helloWord{
-  font-size: clamp(56px, 10vw, 150px);
+  font-size: clamp(56px, 20vw, 350px);
   line-height: 0.9;
   letter-spacing: -0.02em;
   text-transform: uppercase;
+  white-space: nowrap;
+  display: inline-block;
+}
+
+.helloWordScroll{
+  will-change: transform;
+  display: inline-block;
+  white-space: nowrap;
 }
 
 .helloPhoto{
@@ -242,14 +253,15 @@
 }
 
 .large_arrow_right{
-  margin-top: 3vw;
-  margin-left: 20vw;
-  rotate: -30deg;
+  margin-top: 11vw;
+  margin-left: 7vw;
+  rotate: 30deg;
 }
 
 /* --- About / text blocks (Max Milkin-like) --- */
 .about{
   padding: 0 clamp(22px, 4vw, 56px) clamp(24px, 4vw, 44px);
+  margin-top: 12vw;
 }
 
 .aboutGrid{
@@ -276,7 +288,7 @@
 
 .aboutRight{
   display: grid;
-  gap: 14px;
+  gap: 12px;
 }
 
 .aboutCard{
@@ -284,7 +296,11 @@
   border-radius: 16px;
   padding: 14px 14px 12px;
   background: rgba(255,255,255,0.72);
+  border-radius: 8px;
 }
+
+.aboutCard:first-child{border-radius: 20px 20px 8px 8px;}
+.aboutCard:last-child{border-radius: 8px 8px 20px 20px;}
 
 .aboutLabel{
   margin: 0 0 8px;
@@ -374,7 +390,7 @@
   width: min(265px, 86vw);
   aspect-ratio: 3 / 2;
   margin: 0 auto;
-  margin-top: -25vh;
+  margin-top: -16vh;
   height: 400px;
 }
 
@@ -744,7 +760,8 @@
   justify-items: center;
   text-align: center;
   width: 100%;
-  margin-top: -50vw;
+  margin-top: 35vw;
+  margin-bottom: 30vw;
 }
 
 .projectsIntro .sectionHeader h2{
