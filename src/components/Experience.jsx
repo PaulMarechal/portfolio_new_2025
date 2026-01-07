@@ -420,7 +420,7 @@ export default function Experience() {
 
         const r = m.getBoundingClientRect();
         const tx = r.left - wrapRect.left;
-        const ty = r.top - wrapRect.top;
+        const ty = r.top - (wrapRect.top - 100);
 
         // Place each char at its final (target) position
         v.style.left = `${tx}px`;
@@ -428,7 +428,7 @@ export default function Experience() {
 
         // Initial scatter offset (bigger for non-space chars)
         const isSpace = v.classList.contains('space');
-        const s = i * 97.13;
+        const s = i * 100;
         const rx = (rand(s + 1.1) - 0.5);
         const ry = (rand(s + 2.2) - 0.5);
 
