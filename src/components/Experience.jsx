@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import LocomotiveScroll from 'locomotive-scroll';
 import 'locomotive-scroll/dist/locomotive-scroll.css';
+import Confetti from 'react-confetti-boom';
 import './experience.css';
 
 function CircularText() {
@@ -57,12 +58,15 @@ function ScatterText({ text, className = '' }) {
 }
 
 export default function Experience() {
-  const scrollRef = useRef(null);
-  const locoRef = useRef(null);
-  const stretchRef = useRef(null);
-  const principlesRef = useRef(null);
-  const scatterRef = useRef(null);
-  const helloRef = useRef(null);
+    const scrollRef = useRef(null);
+    const locoRef = useRef(null);
+    const stretchRef = useRef(null);
+    const principlesRef = useRef(null);
+    const scatterRef = useRef(null);
+    const helloRef = useRef(null);
+    const confettiSectionRef = useRef(null);
+    const confettiHasPlayedRef = useRef(false);
+    const [confettiKey, setConfettiKey] = useState(0);
 
   // Asset base path: works in CRA (PUBLIC_URL) and Vite (import.meta.env.BASE_URL)
   const getBase = () => {
@@ -126,6 +130,33 @@ export default function Experience() {
       return undefined;
     }
   }, []);
+
+  useEffect(() => {
+  const root = scrollRef.current;
+  const target = confettiSectionRef.current;
+  if (!root || !target) return;
+
+  const io = new IntersectionObserver(
+    (entries) => {
+      const e = entries[0];
+      if (!e) return;
+
+      // déclenche une seule fois quand ~40% est visible
+      if (e.isIntersecting && e.intersectionRatio >= -0.5 && !confettiHasPlayedRef.current) {
+        confettiHasPlayedRef.current = true;
+        setConfettiKey(Date.now()); // remount => boom
+      }
+    },
+    {
+    root,
+    rootMargin: '0px 0px -35% 0px',
+    threshold: [0, 0.05, 0.1, 0.2, 0.4, 0.6, 0.8, 1],
+    }
+  );
+
+  io.observe(target);
+  return () => io.disconnect();
+}, []);
 
   // Fallback parallax for nested scroll containers (always works).
   useEffect(() => {
@@ -603,6 +634,11 @@ export default function Experience() {
             </h1>
 
             <br /><br />
+
+            <svg class="arrow-annotation arrow_down" width="132" height="45" viewBox="0 0 72 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M61.907 11.0377C61.91 10.9039 61.8635 10.8138 61.7071 10.8178L61.3446 10.457C60.8734 10.1244 60.373 9.90843 59.7753 10.0946C58.3261 9.79534 56.8275 9.79044 55.3831 9.46036C54.3982 9.2415 53.4757 8.67194 52.3887 8.91571L52.1764 8.6589C52.1471 8.4838 51.989 8.46462 51.8643 8.39134C50.4617 7.5579 48.8746 7.35333 47.3072 7.07338L47.2384 7.14011L47.3123 7.08134C46.1083 5.99125 44.4246 5.98395 43.0532 5.26681C42.9941 5.20252 42.9215 5.15154 42.8404 5.1174C42.7593 5.08326 42.6717 5.06676 42.5834 5.06901C41.7055 4.69437 40.7841 4.42687 39.8398 4.2725C38.637 3.54951 37.2764 3.86236 35.9872 3.71486C34.0949 3.61563 32.1948 3.43947 30.333 3.98272C29.9706 3.91357 29.6175 3.82373 29.2407 3.96784C27.347 4.69993 25.322 4.85375 23.347 5.22373C21.4725 5.64111 19.5499 5.85413 17.718 6.47921L13.568 7.36156C12.4882 7.48388 11.5135 8.07615 10.3973 8.02406C9.66284 8.18895 8.89532 8.08447 8.20989 8.44937L2.5026 9.03806C2.47179 9.06011 2.43494 9.07256 2.39684 9.07381L2.5026 9.03806C2.07554 8.90713 1.61794 8.90719 1.19093 9.03824C0.192171 9.272 0.0292266 9.54566 0.304016 10.5181C1.12899 11.0478 1.97243 10.6018 2.78765 10.5095C4.737 10.291 6.75191 10.4927 8.61547 9.69011C10.1022 9.51467 11.5978 9.39132 13.0102 8.84391C13.2654 8.90178 13.5282 8.92021 13.7892 8.89853C15.8622 8.41589 17.9301 7.90479 20.0004 7.40334C20.0494 7.36124 20.0835 7.30501 20.0978 7.24271L20.3657 7.20881L21.4852 7.09532L21.5197 7.08701C22.4617 6.79736 23.5071 7.09575 24.4196 6.59218L25.9109 6.25598C26.1868 6.24732 26.4481 6.13169 26.6374 5.93439C27.1858 5.94232 27.7417 6.08863 28.2782 5.86608L29.8071 5.27623C30.8885 5.38893 31.9253 5.0201 33.0092 5.00119C34.7431 4.97182 36.4368 5.34819 38.1602 5.31419C39.7435 5.49513 41.132 6.40976 42.7367 6.51799C43.2882 6.97546 43.9674 7.16058 44.6242 7.3931L45.0978 7.54391C45.7103 8.00813 46.5289 7.89154 47.1792 8.25251L52.6082 10.0878C52.6564 10.1317 52.7166 10.1609 52.7815 10.1718C53.4884 10.7504 54.3372 10.8548 55.2133 10.8808C55.3435 11.0115 55.4935 11.1217 55.658 11.2075C57.4418 11.7771 59.3415 11.6729 61.1606 12.0999C61.7492 12.2352 62.1736 11.744 61.907 11.0377ZM32.8234 4.34702L32.8204 4.36002L32.805 4.35659L32.8234 4.34702ZM19.4721 6.87581L19.4781 6.84981L19.4936 6.85324C19.4992 6.84897 19.5043 6.84396 19.5086 6.83835L19.5201 6.85913L19.4936 6.85324L19.4721 6.87581ZM39.7748 4.33322L39.7615 4.33027L39.845 4.25999L39.7748 4.33322ZM1.76578 9.29358L1.73928 9.28769L1.76707 9.27791C1.76857 9.28032 1.76927 9.28314 1.76904 9.28596C1.76881 9.28877 1.76766 9.29144 1.76578 9.29358ZM24.3785 6.54888L24.4024 6.58609L24.3785 6.54888Z" fill="#F43326"></path>
+                <path d="M71.2145 7.92775L69.0949 6.94143C68.0977 6.37331 67.1188 5.76596 65.9474 5.58065C65.765 5.50591 65.5495 5.47394 65.5006 5.23293C64.9765 4.79739 64.5257 4.22546 63.7156 4.34607C62.0066 3.49206 60.0948 3.2765 58.2951 2.68487L54.8744 1.04917C54.5477 0.311184 54.0587 0.639915 53.6777 0.933416C53.1339 1.3675 52.7147 1.93313 52.4614 2.57463C52.4481 2.57168 52.4326 2.58874 52.4156 2.61229C51.9823 2.95114 51.0914 3.1905 52.1641 3.86427C52.9585 4.44651 53.2687 3.74533 53.6849 3.30927L54.5502 2.81814C57.1965 3.68464 59.7633 4.77499 62.4676 5.49034C63.2622 5.69895 64.1974 5.59934 64.8426 6.26462C65.6005 7.00508 66.6791 7.16977 67.5214 7.73533C68.0102 8.16302 68.5587 8.42173 69.245 8.3146L69.4498 8.62445C69.0712 10.8712 67.5259 12.4393 65.9327 13.8121C63.7347 15.7043 61.8137 17.8246 59.8589 19.9304C59.4186 20.1082 59.1902 20.4949 58.9281 20.8467L58.9953 20.9073L58.9406 20.8427L58.399 21.178L57.7918 21.0429C57.8562 20.7633 57.9047 20.4824 57.962 20.2035C58.3887 19.8632 58.3827 19.3857 58.3873 18.9127C58.4012 18.9093 58.4143 18.9032 58.4259 18.8948C58.4374 18.8864 58.4471 18.8758 58.4545 18.8636C58.4618 18.8515 58.4666 18.838 58.4686 18.824C58.4706 18.8101 58.4697 18.7958 58.4661 18.7822C58.7008 18.9118 58.7194 18.6904 58.8075 18.5801C58.9761 18.4816 59.1009 18.3246 59.1572 18.14C59.2135 17.9555 59.1971 17.7569 59.1114 17.5836C58.9627 17.3227 58.6906 17.6267 58.5154 17.7928C58.0718 17.9448 58.3633 18.3924 58.1698 18.6274C57.0384 20.0414 56.7551 21.8445 55.9112 23.3908C55.764 23.6566 55.6868 23.9516 56.0881 24.1138C56.1075 24.1318 56.1287 24.148 56.1513 24.162C56.7804 24.605 57.2356 24.312 57.635 23.7674C58.0552 23.5259 58.5516 23.3765 58.7482 22.8757C60.7251 21.3489 62.3583 19.47 64.0754 17.6805C64.9908 17.3349 65.0686 16.2015 65.9194 15.7937C65.9471 15.785 65.9717 15.7685 65.99 15.7463C66.0083 15.7241 66.0196 15.697 66.0225 15.6686L66.4972 15.4825C66.9388 15.5807 66.9772 15.1723 67.1835 14.9721C67.3254 14.6185 67.6681 14.451 67.9284 14.2081C68.8451 13.0608 69.9864 12.0773 70.5809 10.6966C70.9682 10.3143 71.327 9.90523 71.6547 9.47252C72.037 8.8512 72.1535 8.23458 71.2145 7.92775ZM61.6864 3.94491L61.7018 3.94835L61.6864 3.94491ZM54.1616 1.3418C54.1616 1.3418 54.1616 1.3418 54.1646 1.3288L54.1748 1.34475L54.1616 1.3418Z" fill="#F43326"></path>
+            </svg>
             
           </div>
         </section>
@@ -613,9 +649,12 @@ export default function Experience() {
                 <span ref={helloRef} className="helloWord helloWordScroll">
                     HELLOOO
                 </span>
-              
+
                 {/* <span className="helloWord">OOO</span> */}
             </div>
+
+            {/* <img src="assets/images/experience/paul_marechal.png" className="paul_icone" alt="" /> */}
+
             <br/><br/><br/><br/><br/><br/>
             <div className="heroMeta">
               <p className="heroCopy">
@@ -649,7 +688,7 @@ export default function Experience() {
                         <path d="M61.0511 11.9265C60.5026 11.4739 60.0134 10.884 59.1912 10.9654C57.3609 10.0775 55.5244 9.20763 53.707 8.29322C52.8411 7.86763 52.0592 7.24874 51.1771 6.88086C49.0688 6.02991 46.8744 5.42038 44.8022 4.45115C44.2107 4.17449 43.5607 3.84093 42.8461 3.85324C42.4549 3.70084 42.1122 3.35646 41.6277 3.48893C39.444 2.47656 37.033 2.07022 34.8901 0.944233C34.7818 0.8906 34.6604 0.869693 34.5405 0.884017C34.4207 0.898341 34.3075 0.947289 34.2145 1.02498C33.4599 1.1443 33.5185 1.65863 33.6625 2.20319C33.9659 3.34684 35.9837 4.56848 37.4545 4.50568L37.4275 4.41732L37.4508 4.50385C37.5053 4.53062 37.5717 4.53745 37.6326 4.55095C38.1972 4.7581 38.6094 4.42362 39.041 4.15023C41.567 5.01183 44.1203 5.80712 46.6127 6.75773C48.2814 7.39266 49.9773 8.02918 51.5407 8.86329C53.0345 9.65852 54.568 10.4005 56.0243 11.2735C56.5179 11.57 57.4115 11.4323 57.485 12.0313C57.5503 12.556 56.718 12.8412 56.3924 13.3332L56.4527 13.3816L56.3943 13.3341C55.6906 13.6755 55.2336 14.2953 54.7116 14.8526C54.3986 14.8559 54.3953 15.1662 54.2644 15.3364C52.7881 17.1127 51.3117 18.8889 49.8354 20.6652L49.876 20.7063L49.8409 20.6633C48.3878 21.9803 47.21 23.5358 46.0388 25.0969C45.2799 25.7888 44.6888 26.6241 44.076 27.4417C44.0174 27.4736 43.971 27.5242 43.9439 27.5855C43.2177 27.9158 42.8343 28.5999 42.3328 29.1626C42.0274 29.3761 41.7407 29.6159 41.4761 29.8791C41.0865 30.3303 41.2142 30.8411 41.4482 31.329C41.644 31.7372 41.9513 31.7311 42.2827 31.5258C43.1795 31.2465 43.0425 30.2058 43.6433 29.6684C45.9291 27.6606 47.5527 25.0412 49.6876 22.8889C49.7949 22.815 49.8956 22.7319 49.9886 22.6404C51.6533 20.644 53.3172 18.6394 54.9805 16.6266C55.0829 16.5925 55.1862 16.5565 55.2877 16.5196L55.8504 16.822C55.8478 16.8253 55.8459 16.8292 55.845 16.8334L55.9574 16.7737C55.9424 16.7928 55.9236 16.8087 55.9024 16.8204C55.8812 16.8322 55.8579 16.8395 55.8339 16.842C55.8718 16.985 55.8213 17.2534 56.0078 17.2184C56.2866 17.1654 56.2426 16.799 56.3957 16.6021C56.631 16.6826 56.6728 16.4803 56.7536 16.3418C56.9175 16.3286 57.0734 16.2651 57.2006 16.16C57.3277 16.0548 57.42 15.9129 57.465 15.7532C57.7144 15.5639 58.0871 15.5618 58.2425 15.23C58.756 15.1476 59.22 14.8733 59.5425 14.4617C60.2868 14.0746 60.4589 13.1975 61.0467 12.6678C61.0989 12.6217 61.1408 12.5648 61.1696 12.5011C61.1984 12.4374 61.2135 12.3682 61.214 12.2982C61.2144 12.2281 61.2001 12.1587 61.172 12.0947C61.1439 12.0306 61.1027 11.9733 61.0511 11.9265ZM58.6662 11.7839C58.6691 11.7638 58.6733 11.744 58.6787 11.7244C58.6894 11.7648 58.6992 11.8072 58.7071 11.8486C58.6896 11.8297 58.6758 11.8078 58.6662 11.7839ZM54.3397 15.3922C54.3342 15.4036 54.3278 15.4169 54.3223 15.4283L54.2897 15.3465L54.3397 15.3922ZM46.1042 25.183L46.0996 25.1924L46.068 25.1183L46.1042 25.183Z" fill="#F43326"></path>
                     </svg>
                     <span className="factLabel">ㅤParcours</span>
-                    <p>Restauration haut de gamme. <br/>Reconversion développeur web. <br/>Responsable IT chez AeroBay. <br/>Création de DevXR.</p>
+                    <p>Restauration haut de gamme <br/>Reconversion développeur web <br/>Responsable IT chez AeroBay <br/>Création de DevXR</p>
                 </div>
                 <div className="fact">
                     <svg class="arrow-annotation" width="32" height="32" viewBox="0 0 61 32" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -692,6 +731,7 @@ export default function Experience() {
                   <span className="ch ch--edge">t</span>
                 </span>
               </p>
+              <br/>
               <p className="aboutSmall">
                 Je cherche le bon équilibre entre design, sensation et performance. Surtout quand il
                 y a de l’animation, de la 3D, ou des détails qui doivent rester fluides sur mobile. Ne pas 
@@ -724,7 +764,7 @@ export default function Experience() {
               </div>
 
               <div className="aboutCard">
-                <p className="aboutLabel">Ce que j’aime</p>
+                <p className="aboutLabel">Intérêts</p>
                 <p className="aboutText">
                   Cuisine<br/>Cinéma<br/>Musique<br/>Grandes randonnées à pied ou à vélo<br/>
                   (<span className="nowrap">8 000 km</span> pendant un tour d’Europe)
@@ -747,7 +787,7 @@ export default function Experience() {
                   <span className="suit">♥</span>
                 </span>
                 <div className="cardCenter">
-                  <p className="kicker">Méthode</p>
+                  {/* <p className="kicker">Méthode</p> */}
                   <h2 className="principlesTitle">Trois règles simples</h2>
                   <p className="principleText">
                     <br/>Une hiérarchie claire, <br/>peu de texte, <br/>et des choix typographiques <br/>clairs.
@@ -793,6 +833,12 @@ export default function Experience() {
               </article>
             </div>
           </div>
+        </section>
+
+        <section className="confettiSection" ref={confettiSectionRef} data-scroll-section>
+            <div className="confettiStage">
+                <Confetti key={confettiKey} mode="boom" particleCount={900} />
+            </div>
         </section>
 
         <section className="projectsIntro" data-scroll-section>
@@ -850,8 +896,8 @@ export default function Experience() {
               },
               {
                 src: asset('assets/images/carousel/devxr_classic.webp'),
-                title: 'DevXR site classic,\n3D,\nVideo sur elements 3D,\nrapidité de chargement',
-                desc: 'Interface, interactions.',
+                title: 'DevXR site classique',
+                desc: 'Interface,\ninteractions,\n3D,\nVideo sur elements 3D,\nrapidité de chargement',
                 size: 'md',
                 speed: 0.9,
               },

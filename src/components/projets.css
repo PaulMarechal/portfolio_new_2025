@@ -73,7 +73,7 @@
     width: calc(var(--article-width) * 1px);
     height: 100%;
     position: absolute;
-    font-family: monospace;
+    /* font-family: monospace; */
     top: 0;
     left: 0;
     display: flex;
