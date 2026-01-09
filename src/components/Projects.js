@@ -79,7 +79,7 @@ function Projets() {
       <p className="intro">
         Entre interfaces audacieuses, expériences immersives et technologies interactives, chaque projet est une vitrine de ce que le Web peut offrir de plus vivant. Du design pixel-perfect aux mondes 3D en réalité augmentée, voici un aperçu de mes explorations numériques.
       </p>
-      <ul className="item-grid" ref={listRef}>
+      <ul className="item-grid" ref={listRef} onMouseOver={playSound}>
         {[...Array(9)].map((_, i) => (
           <li key={i} data-active={i === 0}>
             <article>

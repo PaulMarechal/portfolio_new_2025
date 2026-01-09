@@ -620,7 +620,7 @@ export default function Experience() {
   }, []);
 
   return (
-    <div className="container">
+    <div className="container exp_container">
       <div className="containerExperience" ref={scrollRef} data-scroll-container>
         <section className="hero" data-scroll-section>
           <CircularText />
@@ -766,9 +766,7 @@ export default function Experience() {
               <div className="aboutCard">
                 <p className="aboutLabel">Intérêts</p>
                 <p className="aboutText">
-                  Cuisine<br/>Cinéma<br/>Musique<br/>Grandes randonnées à pied ou à vélo<br/>
-                  (<span className="nowrap">8 000 km</span> pendant un tour d’Europe)
-                </p>
+                  Cuisine<br/>Cinéma<br/>Musique<br/>Grandes randonnées à pied ou à vélo                </p>
               </div>
             </div>
           </div>

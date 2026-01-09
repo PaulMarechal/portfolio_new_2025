@@ -42,7 +42,7 @@
 .scatterCh{
   opacity: var(--a, 1);
 }
-.container{
+.exp_container{
   overflow: hidden;
   height: 100vh;
   padding: 0vh 5vh 5vh 5vh!important;
@@ -238,14 +238,27 @@
 }
 
 /* --- Circular SVG text --- */
+@keyframes spinSoft {
+  0%   { transform: rotate(0deg); }
+  50%  { transform: rotate(180deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.circularSvg{
+  animation: spinSoft 30s linear infinite;
+}
+
 .circularText{
   position: absolute;
-  top: 14px;
-  right: 14px;
-  width: 160px;
-  height: 160px;
+  top: 20px;
+  right: -10px;
+  width: 200px;
+  height: 200px;
   pointer-events: none;
   opacity: 0.65;
+
+  animation: spin 20s linear infinite;
+  transform-origin: center center;
 }
 
 .circularSvg{
@@ -255,10 +268,10 @@
 }
 
 .circularSvg text{
-  font-size: 12px;
-  letter-spacing: 0.18em;
+  font-size: 14px;
+  letter-spacing: 0.147em;
   text-transform: uppercase;
-  fill: rgba(255,255,255,0.8);
+  fill: rgba(0, 0, 0, 0.8);
 }
 
 .arrow_height{
@@ -796,7 +809,7 @@
   justify-items: center;
   text-align: center;
   width: 100%;
-  margin-top: 46vw;
+  margin-top: 10vw;
   margin-bottom: 30vw;
 }
 
