@@ -3,8 +3,28 @@ import './projets.css';
 
 function Projets() {
   const listRef = useRef(null);
+  const containerRef = useRef(null);
+
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth <= 900);
+  const [activeMobileIndex, setActiveMobileIndex] = useState(() => (window.innerWidth <= 900 ? -1 : 0));
 
   const [loadedImages, setLoadedImages] = useState(() => Array(9).fill(false));
+
+  useEffect(() => {
+    const onResize = () => {
+      const mobile = window.innerWidth <= 900;
+      setIsMobile(mobile);
+      // Keep behavior consistent when crossing the breakpoint
+      setActiveMobileIndex((current) => {
+        if (mobile) return current; // keep current selection on mobile
+        // back to desktop: ensure something is active for the grid behavior
+        return 0;
+      });
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
 
   const markImageLoaded = (index) => {
     setLoadedImages((prev) => {
@@ -16,6 +36,8 @@ function Projets() {
   };
 
   useEffect(() => {
+    if (window.innerWidth <= 900) return;
+
     const list = listRef.current;
     const items = list.querySelectorAll('li');
 
@@ -74,14 +96,29 @@ function Projets() {
   };
 
   return (
-    <div className="container">
+    <div className="container" ref={containerRef}>
       <h1 className="title">Projets</h1>
-      <p className="intro">
-        Entre interfaces audacieuses, expériences immersives et technologies interactives, chaque projet est une vitrine de ce que le Web peut offrir de plus vivant. Du design pixel-perfect aux mondes 3D en réalité augmentée, voici un aperçu de mes explorations numériques.
-      </p>
-      <ul className="item-grid" ref={listRef} onMouseOver={playSound}>
+      {(!isMobile || activeMobileIndex === -1) && (
+        <p className="intro">
+          Entre interfaces audacieuses, expériences immersives et technologies interactives, chaque projet est une vitrine de ce que le Web peut offrir de plus vivant. Du design pixel-perfect aux mondes 3D en réalité augmentée, voici un aperçu de mes explorations numériques.
+        </p>
+      )}
+      <ul
+        className={`item-grid ${isMobile ? 'isMobile' : ''}`}
+        ref={listRef}
+        onMouseOver={!isMobile ? playSound : undefined}
+      >
         {[...Array(9)].map((_, i) => (
-          <li key={i} data-active={i === 0}>
+          <li
+            key={i}
+            data-active={(isMobile ? activeMobileIndex === i : i === 0).toString()}
+            onClick={(e) => {
+              if (!isMobile) return;
+              e.preventDefault();
+              e.stopPropagation();
+              setActiveMobileIndex((current) => (current === i ? -1 : i));
+            }}
+          >
             <article>
               <h3>{["AeroBay", "Catacombes", "DS N°8", "Cabinet d'Avocat", "Site 3D", "DevXR", "Cartes AR", "Realité Mixte", "Terrasse 3D"][i]}</h3>
               <p>
@@ -141,9 +178,11 @@ function Projets() {
           </li>
         ))}
       </ul>
-      <div onClick={playSound} className="click-to-play">
-        Test (click to play random sound)
-      </div>
+      {!isMobile && (
+        <div onClick={playSound} className="click-to-play">
+          Test (click to play random sound)
+        </div>
+      )}
     </div>
   );
 }
