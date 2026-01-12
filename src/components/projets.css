@@ -464,6 +464,7 @@
   ul.item-grid.isMobile li[data-active='true'] article img{
     opacity: 1;
     transform: scale(1);
+    filter: grayscale(0);
   }
 
   /* Text + link are hidden until active */
