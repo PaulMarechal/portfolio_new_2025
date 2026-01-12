@@ -18,11 +18,14 @@ import './App.css';
 function App() {
 
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+    const [isMobile, setIsMobile] = useState(window.innerWidth <= 900);
 
     useEffect(() => {
-        // Close the menu if the user goes back to desktop width
+        // Close the menu if the user goes back to desktop width, and update isMobile state
         const onResize = () => {
-            if (window.innerWidth > 900) setIsMobileMenuOpen(false);
+            const mobile = window.innerWidth <= 900;
+            setIsMobile(mobile);
+            if (!mobile) setIsMobileMenuOpen(false);
         };
         window.addEventListener('resize', onResize);
         return () => window.removeEventListener('resize', onResize);
@@ -420,7 +423,7 @@ function App() {
                                     
                                     <Canvas
                                         dpr={[1, 2]}
-                                        camera={{ position: [0, 0, 100], fov: 16 }}
+                                        camera={{ position: [0, 0, isMobile ? 130 : 100], fov: [isMobile ? 30 : 16] }}
                                         style={{ width: '100%', height: '100%', touchAction: 'pan-y' }}
                                     >
                                         {/* <fog attach="fog" args={['#6b6b6b', 5, 15]} /> */}
