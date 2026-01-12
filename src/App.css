@@ -171,3 +171,57 @@
     touch-action: pan-y;
   }
 }
+
+/* =============================
+   Mobile card info overlay (centered under image)
+   ============================= */
+
+@media (max-width: 900px){
+  .mobileCardInfo{
+    position: fixed;
+    inset: auto 0 14vh 0; /* centered horizontally, placed near bottom */
+    margin: 0 auto;
+    width: min(92vw, 520px);
+
+    pointer-events: none; /* don’t block scroll/taps */
+    display: flex;
+    justify-content: center;
+    text-align: center;
+
+    z-index: 10000;
+  }
+
+  @supports (height: 100svh){
+    .mobileCardInfo{ bottom: 14svh; }
+  }
+
+  .mobileCardInfoInner{
+    width: 100%;
+    padding: 14px 14px;
+    border-radius: 16px;
+    background: rgba(0,0,0,0.45);
+    backdrop-filter: blur(10px);
+  }
+
+  .mobileCardTitle{
+    font-size: 22px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.1;
+    margin-bottom: 6px;
+  }
+
+  .mobileCardDesc{
+    font-size: 14px;
+    font-weight: 400;
+    color: rgba(255,255,255,0.9);
+    line-height: 1.35;
+    margin-bottom: 6px;
+  }
+
+  .mobileCardDate{
+    font-size: 13px;
+    font-weight: 400;
+    color: rgba(255,255,255,0.75);
+  }
+}

@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { BrowserRouter as Router, Routes, Route, NavLink } from 'react-router-dom';
 import * as THREE from 'three'
 import { Canvas, useFrame } from '@react-three/fiber'
@@ -19,6 +20,7 @@ function App() {
 
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [isMobile, setIsMobile] = useState(window.innerWidth <= 900);
+    const [activeMobileCard, setActiveMobileCard] = useState(null);
 
     useEffect(() => {
         // Close the menu if the user goes back to desktop width, and update isMobile state
@@ -156,58 +158,68 @@ function App() {
         return <group ref={ref} {...props} />
     }
   
-    function Carousel({ radius = 5, count = 10 }) {
-        const cards = [
-            { url: '/assets/images/carousel/aerobay_home.webp', title: 'Aerobay', description: 'Thymeleaf▫JS▫Three▫SEO', date: '2026', },
-            { url: '/assets/images/carousel/catacombes.webp', title: 'Catacombes', description: 'JS▫Three▫WebXR▫SEO▫AR▫VR', date: '2026' },
-            { url: '/assets/images/carousel/leon_cyprien.webp', title: 'Leon et Cyprien', description: 'React▫R3F▫Electron', date: '2025' },
-            { url: '/assets/images/carousel/sophiemarechal_avocat.webp', title: 'Sophie Marechal', description: 'React▫SEO', date: '2025' },
-            { url: '/assets/images/carousel/dsn8.webp', title: 'DS N°8', description: 'Three▫JS▫ARKit▫WebXR', date: '2024', },
-            { url: '/assets/images/carousel/devxr_classic.webp', title: 'DevXR', description: 'React▫R3F▫SEO', date: '2024' },
-            { url: '/assets/images/carousel/devxr_immersif.webp', title: 'DevXR', description: 'React▫R3F▫SEO', date: '2024' },
-            { url: '/assets/images/carousel/cv.webp', title: 'CV', description: 'JS▫Three', date: '2023' },
-            { url: '/assets/images/carousel/portfolio_old.webp', title: 'Portfolio', description: 'JS▫Three▫WebXR', date: '2022' },
-            { url: '/assets/images/carousel/portfolio_home.webp', title: 'Portfolio', description: 'JS▫Three', date: '2022' },
-        ];
-    
-
+    function Carousel({ radius = 5, count = 10, isMobile = false, activeIndex = null, setActiveIndex = () => {} }) {
         // Tester ça a la place du cursor : https://codepen.io/soju22/pen/qEbdVjK
-        return cards.map((card, i) => {
+        return carouselCards.map((card, i) => {
             const angle = (i / count) * Math.PI * 2;
             const position = [
                 Math.sin(angle) * radius,
                 0,
                 Math.cos(angle) * radius,
             ];
-    
+
             return (
                 <Card
                     key={i}
+                    index={i}
                     url={card.url}
                     title={card.title}
                     description={card.description}
                     date={card.date}
                     position={position}
                     rotation={[0, Math.PI + angle, 0]}
+                    isMobile={isMobile}
+                    activeIndex={activeIndex}
+                    setActiveIndex={setActiveIndex}
                 />
             );
         });
     }
 
-    function Card({ url, title = "Titre", description = "Description", date, ...props }) {
+    function Card({
+        index,
+        url,
+        title = "Titre",
+        description = "Description",
+        date,
+        isMobile = false,
+        activeIndex = null,
+        setActiveIndex = () => {},
+        ...props
+    }) {
         const ref = useRef();
         const ref_img = useRef();
 
         const [hovered, hover] = useState(false);
-    
+        const showInfo = hovered;
+
         const pointerOver = (e) => {
+            if (isMobile) return;
             e.stopPropagation();
             hover(true);
         };
 
-    
-        const pointerOut = () => hover(false);
-    
+        const pointerOut = () => {
+            if (isMobile) return;
+            hover(false);
+        };
+
+        const pointerDown = (e) => {
+            if (!isMobile) return;
+            e.stopPropagation();
+            setActiveIndex((current) => (current === index ? null : index));
+        };
+
         useFrame((state, delta) => {
             // Animations
             easing.damp3(ref.current.scale, hovered ? [1.2, 1.2, 1] : [1, 1, 1], 0.1, delta); 
@@ -218,7 +230,7 @@ function App() {
             easing.damp(ref.current.rotation, 'z', hovered ? 0 : 0, 0.1, delta);
             easing.damp(ref.current.rotation, 'x', hovered ? 0 : 0, 0.1, delta);
         });
-    
+
         return (
             <group ref={ref} {...props}>
                 {/* Carte */}
@@ -229,6 +241,7 @@ function App() {
                     // side={THREE.BackSide}
                     onPointerOver={pointerOver}
                     onPointerOut={pointerOut}
+                    onPointerDown={pointerDown}
                     ref={ref_img}
                     onUpdate={(self) => {
                         if (self.material && self.material.map) {
@@ -243,14 +256,10 @@ function App() {
                 >
                     <bentPlaneGeometry args={[0.2, 2.9, 1.6, 20, 20]} />
                 </Image>
-    
-                {/* Texte (affiché uniquement au survol) */}
-                {hovered && (
+
+                {/* Texte (desktop: hover 3D text, mobile: centered overlay under the image) */}
+                {showInfo && !isMobile && (
                     <group position={[-1, -0.7, 0]} rotation={[0, Math.PI, 0]} className="glassmorphism_bg">
-                        {/* <RoundedBox position={[0, 0.35, 0.2]} args={[1, 1, 0.05]} radius={0.1}>
-                            <MeshTransmissionMaterial backside backsideThickness={5} thickness={2} />
-                        </RoundedBox> */}
-                        {/* Titre */}
                         <Text
                             fontSize={0.2}
                             color="#ffffff"
@@ -260,8 +269,7 @@ function App() {
                         >
                             {title}
                         </Text>
-    
-                        {/* Description */}
+
                         <Text
                             fontSize={0.1}
                             color="#ffffff"
@@ -271,6 +279,7 @@ function App() {
                         >
                             {description}
                         </Text>
+
                         <Text
                             fontSize={0.1}
                             color="#ffffff"
@@ -282,6 +291,7 @@ function App() {
                         </Text>
                     </group>
                 )}
+
             </group>
         );
     }
@@ -303,6 +313,35 @@ function App() {
         )
     }
   
+
+    // Carousel cards data for homepage
+    const carouselCards = [
+        { url: '/assets/images/carousel/aerobay_home.webp', title: 'Aerobay', description: 'Thymeleaf▫JS▫Three▫SEO', date: '2026' },
+        { url: '/assets/images/carousel/catacombes.webp', title: 'Catacombes', description: 'JS▫Three▫WebXR▫SEO▫AR▫VR', date: '2026' },
+        { url: '/assets/images/carousel/leon_cyprien.webp', title: 'Leon et Cyprien', description: 'React▫R3F▫Electron', date: '2025' },
+        { url: '/assets/images/carousel/sophiemarechal_avocat.webp', title: 'Sophie Marechal', description: 'React▫SEO', date: '2025' },
+        { url: '/assets/images/carousel/dsn8.webp', title: 'DS N°8', description: 'Three▫JS▫ARKit▫WebXR', date: '2024' },
+        { url: '/assets/images/carousel/devxr_classic.webp', title: 'DevXR', description: 'React▫R3F▫SEO', date: '2024' },
+        { url: '/assets/images/carousel/devxr_immersif.webp', title: 'DevXR', description: 'React▫R3F▫SEO', date: '2024' },
+        { url: '/assets/images/carousel/cv.webp', title: 'CV', description: 'JS▫Three', date: '2023' },
+        { url: '/assets/images/carousel/portfolio_old.webp', title: 'Portfolio', description: 'JS▫Three▫WebXR', date: '2022' },
+        { url: '/assets/images/carousel/portfolio_home.webp', title: 'Portfolio', description: 'JS▫Three', date: '2022' },
+    ];
+
+    function MobileCardOverlay({ card }) {
+        if (!card) return null;
+        // Portal to <body> so position:fixed is not affected by any transformed parents
+        return createPortal(
+            <div className="mobileCardInfo">
+                <div className="mobileCardInfoInner">
+                    <div className="mobileCardTitle">{card.title}</div>
+                    <div className="mobileCardDesc">{card.description}</div>
+                    <div className="mobileCardDate">{card.date}</div>
+                </div>
+            </div>,
+            document.body
+        );
+    }
 
     return (
         <Router>
@@ -423,13 +462,20 @@ function App() {
                                     
                                     <Canvas
                                         dpr={[1, 2]}
-                                        camera={{ position: [0, 0, isMobile ? 130 : 100], fov: [isMobile ? 30 : 16] }}
+                                        camera={{ position: [0, 0, isMobile ? 130 : 100], fov: isMobile ? 30 : 16 }}
                                         style={{ width: '100%', height: '100%', touchAction: 'pan-y' }}
+                                        onPointerMissed={() => {
+                                            if (isMobile) setActiveMobileCard(null);
+                                        }}
                                     >
                                         {/* <fog attach="fog" args={['#6b6b6b', 5, 15]} /> */}
                                         <ScrollControls pages={5} damping={0.1} infinite>
                                             <Rig rotation={[0, 0, 0]}>
-                                                <Carousel />
+                                                <Carousel
+                                                    isMobile={isMobile}
+                                                    activeIndex={activeMobileCard}
+                                                    setActiveIndex={setActiveMobileCard}
+                                                />
                                             </Rig>
                                             {/* <Banner position={[0, -0.15, 0]} /> */}
                                         </ScrollControls>
@@ -438,7 +484,9 @@ function App() {
                                         <CustomMouse />
                                         <ambientLight intensity={5} />
                                     </Canvas>
-
+                                    {isMobile && activeMobileCard !== null && (
+                                        <MobileCardOverlay card={carouselCards[activeMobileCard]} />
+                                    )}
                                 </div>
                             }
                         />
