@@ -4,6 +4,7 @@ import './projets.css';
 function Projets() {
   const listRef = useRef(null);
   const containerRef = useRef(null);
+  const audioRef = useRef(null);
 
   const [isMobile, setIsMobile] = useState(() => window.innerWidth <= 900);
   const [activeMobileIndex, setActiveMobileIndex] = useState(() => (window.innerWidth <= 900 ? -1 : 0));
@@ -82,6 +83,19 @@ function Projets() {
   }, []);
 
   const playSound = () => {
+    // Desktop only
+    if (isMobile) return;
+
+    // Stop current sound before starting a new one
+    const current = audioRef.current;
+    if (current) {
+      try {
+        current.pause();
+        current.currentTime = 0;
+      } catch (e) {}
+      audioRef.current = null;
+    }
+
     const songs = [
       'OpusLyra-A.ogg',
       'OpusLyra-B.ogg',
@@ -90,10 +104,39 @@ function Projets() {
       'OpusLyra-E.ogg',
       'OpusLyra-F.ogg',
     ];
+
     const randomSong = songs[Math.floor(Math.random() * songs.length)];
     const audio = new Audio(`https://www.opusmajor.io/audio/${randomSong}`);
-    audio.play().catch((err) => console.error('Playback error:', err));
+    audio.volume = 0.65;
+    audioRef.current = audio;
+
+    const cleanup = () => {
+      if (audioRef.current === audio) audioRef.current = null;
+      audio.removeEventListener('ended', cleanup);
+      audio.removeEventListener('pause', cleanup);
+    };
+
+    audio.addEventListener('ended', cleanup);
+    audio.addEventListener('pause', cleanup);
+
+    audio.play().catch((err) => {
+      console.error('Playback error:', err);
+      cleanup();
+    });
   };
+
+  useEffect(() => {
+    return () => {
+      const a = audioRef.current;
+      if (a) {
+        try {
+          a.pause();
+          a.currentTime = 0;
+        } catch (e) {}
+        audioRef.current = null;
+      }
+    };
+  }, []);
 
   return (
     <div className="container" ref={containerRef}>
