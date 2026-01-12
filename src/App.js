@@ -10,12 +10,25 @@ import Experience from './components/Experience';
 import Contact from './components/Contact';
 import Medias from './components/Medias';
 import './util.js'
-import './App.css';
 import 'bootstrap/dist/css/bootstrap.min.css';
+import './App.css';
 
 
 
 function App() {
+
+    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+    useEffect(() => {
+        // Close the menu if the user goes back to desktop width
+        const onResize = () => {
+            if (window.innerWidth > 900) setIsMobileMenuOpen(false);
+        };
+        window.addEventListener('resize', onResize);
+        return () => window.removeEventListener('resize', onResize);
+    }, []);
+
+    const closeMobileMenu = () => setIsMobileMenuOpen(false);
 
     useEffect(() => {
         const headerLogo = document.querySelector(".header_logo");
@@ -57,74 +70,74 @@ function App() {
         };
     }, []);
 
- function CustomMouse({ ...props }) {
-  const ref = useRef()
-  const v = useRef(new THREE.Vector3())
-  const dir = useRef(new THREE.Vector3())
-  const pos = useRef(new THREE.Vector3())
-  const [hovered, setHovered] = useState(false)
-  const { nodes } = useGLTF('./assets/models/lens-transformed.glb')
-  // NOTE: Avoid React state updates in useFrame (causes rerenders + stutter)
-  // Using drei <Trail> instead of pushing positions into React state.
+    function CustomMouse({ ...props }) {
+        const ref = useRef()
+        const v = useRef(new THREE.Vector3())
+        const dir = useRef(new THREE.Vector3())
+        const pos = useRef(new THREE.Vector3())
+        const [hovered, setHovered] = useState(false)
+        const { nodes } = useGLTF('./assets/models/lens-transformed.glb')
+        // NOTE: Avoid React state updates in useFrame (causes rerenders + stutter)
+        // Using drei <Trail> instead of pushing positions into React state.
 
-  useEffect(() => {
-    return () => {
-      document.body.style.cursor = 'auto'
+        useEffect(() => {
+            return () => {
+            document.body.style.cursor = 'auto'
+            }
+        }, [])
+
+        useFrame(({ mouse, camera, delta }) => {
+            if (!ref.current) return
+
+            const vector = v.current.set(mouse.x, mouse.y, 0.5)
+            vector.unproject(camera)
+
+            dir.current.copy(vector).sub(camera.position).normalize()
+            const distance = (8 - camera.position.z) / dir.current.z
+            pos.current.copy(camera.position).add(dir.current.multiplyScalar(distance))
+
+            easing.damp3(ref.current.position, pos.current, 0.15, delta)
+
+            const targetScale = hovered ? [0.15, 0.15, 0.15] : [0.1, 0.1, 0.1]
+            easing.damp3(ref.current.scale, targetScale, 0.1, delta)
+        })
+
+        return (
+            <>
+            {/* Lentille + trail (GPU/three-side, avoids React rerenders) */}
+            <Trail
+                width={0.15}
+                length={6}
+                decay={2}
+                local={false}
+                stride={0}
+                interval={1}
+            >
+                <mesh
+                ref={ref}
+                scale={[0.2, 0.2, 0.2]}
+                onPointerOver={() => setHovered(true)}
+                onPointerOut={() => setHovered(false)}
+                geometry={nodes.Cylinder.geometry}
+                rotation-x={Math.PI / 2}
+                {...props}
+                >
+                <MeshTransmissionMaterial
+                    ior={1.4}
+                    thickness={1}
+                    anisotropy={0.2}
+                    transmission={1}
+                    envMapIntensity={2}
+                    distortion={0.3}
+                    distortionScale={0.2}
+                    chromaticAberration={0.08}
+                    temporalDistortion={0.3}
+                />
+                </mesh>
+            </Trail>
+            </>
+        )
     }
-  }, [])
-
-  useFrame(({ mouse, camera, delta }) => {
-    if (!ref.current) return
-
-    const vector = v.current.set(mouse.x, mouse.y, 0.5)
-    vector.unproject(camera)
-
-    dir.current.copy(vector).sub(camera.position).normalize()
-    const distance = (8 - camera.position.z) / dir.current.z
-    pos.current.copy(camera.position).add(dir.current.multiplyScalar(distance))
-
-    easing.damp3(ref.current.position, pos.current, 0.15, delta)
-
-    const targetScale = hovered ? [0.15, 0.15, 0.15] : [0.1, 0.1, 0.1]
-    easing.damp3(ref.current.scale, targetScale, 0.1, delta)
-  })
-
-  return (
-    <>
-      {/* Lentille + trail (GPU/three-side, avoids React rerenders) */}
-      <Trail
-        width={0.15}
-        length={6}
-        decay={2}
-        local={false}
-        stride={0}
-        interval={1}
-      >
-        <mesh
-          ref={ref}
-          scale={[0.2, 0.2, 0.2]}
-          onPointerOver={() => setHovered(true)}
-          onPointerOut={() => setHovered(false)}
-          geometry={nodes.Cylinder.geometry}
-          rotation-x={Math.PI / 2}
-          {...props}
-        >
-          <MeshTransmissionMaterial
-            ior={1.4}
-            thickness={1}
-            anisotropy={0.2}
-            transmission={1}
-            envMapIntensity={2}
-            distortion={0.3}
-            distortionScale={0.2}
-            chromaticAberration={0.08}
-            temporalDistortion={0.3}
-          />
-        </mesh>
-      </Trail>
-    </>
-  )
-}
 
 
     
@@ -318,12 +331,43 @@ function App() {
                         </div>
                     </div>
 
-                    <nav className="nav-header">
-                        <NavLink to="/" className="nav-link"> Home </NavLink>
-                        <NavLink to="/projets" className="nav-link">Projets</NavLink>
-                        <NavLink to="/experience" className="nav-link">Expérience</NavLink>
-                        <NavLink to="/medias" className="nav-link">Médias</NavLink>
-                        <NavLink to="/contact" className="nav-link">Contact</NavLink>
+                    {/* Burger (mobile only) */}
+                    <button
+                        className={`burgerButton ${isMobileMenuOpen ? 'isOpen' : ''}`}
+                        aria-label={isMobileMenuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+                        aria-expanded={isMobileMenuOpen}
+                        onClick={() => setIsMobileMenuOpen((v) => !v)}
+                        type="button"
+                    >
+                        {
+                            isMobileMenuOpen ? (
+                                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#000" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" className="burgerIcon">
+                                    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                    <path d="M18 6l-12 12" />
+                                    <path d="M6 6l12 12" />
+                                </svg>
+                            ) : (
+                                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" className="burgerIcon">
+                                    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                    <path d="M4 8l16 0" />
+                                    <path d="M4 16l16 0" />
+                                </svg>
+                            )
+                        }
+                    </button>
+
+                    {/* Backdrop (mobile only) */}
+                    <div
+                        className={`mobileMenuBackdrop ${isMobileMenuOpen ? 'isOpen' : ''}`}
+                        onClick={closeMobileMenu}
+                    />
+
+                    <nav className={`nav-header ${isMobileMenuOpen ? 'isOpen' : ''}`}>
+                        <NavLink to="/" className="nav-link" onClick={closeMobileMenu}> Home </NavLink>
+                        <NavLink to="/projets" className="nav-link" onClick={closeMobileMenu}>Projets</NavLink>
+                        <NavLink to="/experience" className="nav-link" onClick={closeMobileMenu}>Expérience</NavLink>
+                        <NavLink to="/medias" className="nav-link" onClick={closeMobileMenu}>Médias</NavLink>
+                        <NavLink to="/contact" className="nav-link" onClick={closeMobileMenu}>Contact</NavLink>
                     </nav>
                 </header>
 
@@ -374,7 +418,11 @@ function App() {
                             element={
                                 <div className="homepage_display">
                                     
-                                    <Canvas dpr={[1, 1.5]} camera={{ position: [0, 0, 100], fov: 16 }}>
+                                    <Canvas
+                                        dpr={[1, 2]}
+                                        camera={{ position: [0, 0, 100], fov: 16 }}
+                                        style={{ width: '100%', height: '100%' }}
+                                    >
                                         {/* <fog attach="fog" args={['#6b6b6b', 5, 15]} /> */}
                                         <ScrollControls pages={5} damping={0.1} infinite>
                                             <Rig rotation={[0, 0, 0]}>

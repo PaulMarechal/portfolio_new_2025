@@ -36,3 +36,137 @@
     transform: rotate(360deg);
   }
 }
+
+
+/* =============================
+   Mobile burger menu (desktop unchanged)
+   ============================= */
+
+.burgerButton{
+  display: none;
+  appearance: none;
+  border: none;
+  background: transparent;
+  backdrop-filter: blur(10px);
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0;
+  cursor: pointer;
+  position: relative;
+  transition: background .5s ease-out;
+  z-index: 1002; /* above menu */
+}
+
+.burgerButton .burgerIcon{
+  display: block;
+  width: 24px;
+  height: 24px;
+  color: rgba(0,0,0,0.82);
+  transition: opacity .2s ease, transform .25s ease;
+}
+
+.burgerButton.isOpen .burgerIcon{
+  /* transform: rotate(90deg); */
+}
+
+.mobileMenuBackdrop{
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.22);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s ease;
+  z-index: 1000;
+}
+
+.mobileMenuBackdrop.isOpen{
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (max-width: 900px){
+  .burgerButton{ display: inline-flex; }
+  .mobileMenuBackdrop{ display: block; }
+
+  .nav-header .nav-link.active{
+    font-weight: 700;
+    font-size: 24px;
+  }
+
+
+  /* Make the header keep its current look but align items for mobile */
+  .header{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .nav-header{
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    padding: 110px 22px 28px;
+
+    /* transition color + opacity */
+    background-color: rgba(255,255,255,0);
+    opacity: 0;
+
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+
+    pointer-events: none;
+
+    transform: translate3d(0, -8px, 0);
+    transition: background-color .35s ease, opacity .35s ease, transform .35s ease;
+
+    z-index: 1001;
+  }
+
+  @supports (height: 100svh){
+    .nav-header{ height: 100svh; }
+  }
+
+  .nav-header.isOpen{
+    background-color: rgba(255,255,255,1);
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    pointer-events: auto;
+    top: 0vh;
+  }
+
+  .nav-header .nav-link{
+    width: 100%;
+    padding: 14px 14px;
+    border-radius: 14px;
+    text-decoration: none;
+    font-size: 24px;
+    color: #3D3D3D;
+    font-weight: 200;
+    text-align: left;
+  }
+
+  .mobileMenuBackdrop{ display: none; }
+}
+
+/* Canvas container safety for mobile */
+@media (max-width: 900px){
+  .homepage_display{
+    width: 100%;
+    height: 100vh;
+  }
+  @supports (height: 100svh){
+    .homepage_display{ height: 100svh; }
+  }
+  .homepage_display canvas{
+    width: 100% !important;
+    height: 100% !important;
+  }
+}
