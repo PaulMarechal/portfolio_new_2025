@@ -421,7 +421,7 @@ function App() {
                                     <Canvas
                                         dpr={[1, 2]}
                                         camera={{ position: [0, 0, 100], fov: 16 }}
-                                        style={{ width: '100%', height: '100%' }}
+                                        style={{ width: '100%', height: '100%', touchAction: 'pan-y' }}
                                     >
                                         {/* <fog attach="fog" args={['#6b6b6b', 5, 15]} /> */}
                                         <ScrollControls pages={5} damping={0.1} infinite>

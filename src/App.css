@@ -68,10 +68,6 @@
   transition: opacity .2s ease, transform .25s ease;
 }
 
-.burgerButton.isOpen .burgerIcon{
-  /* transform: rotate(90deg); */
-}
-
 .mobileMenuBackdrop{
   display: none;
   position: fixed;
@@ -161,6 +157,9 @@
   .homepage_display{
     width: 100%;
     height: 100vh;
+    /* Allow native touch scrolling on mobile */
+    touch-action: pan-y;
+    overscroll-behavior: contain;
   }
   @supports (height: 100svh){
     .homepage_display{ height: 100svh; }
@@ -168,5 +167,7 @@
   .homepage_display canvas{
     width: 100% !important;
     height: 100% !important;
+    /* IMPORTANT: don't block touch scroll */
+    touch-action: pan-y;
   }
 }
