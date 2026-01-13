@@ -643,7 +643,7 @@ export default function Experience() {
           </div>
         </section>
 
-        <section>
+        <section className="helloo">
             <div>
             <div className="helloRow" aria-label="Hello">
                 <span ref={helloRef} className="helloWord helloWordScroll">

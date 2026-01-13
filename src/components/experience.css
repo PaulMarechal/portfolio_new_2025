@@ -411,6 +411,17 @@
   position: relative;
   height: 260vh;
   padding: 0;
+  margin-left: 6vh;
+}
+
+.circularText{
+    top: -10vh;
+    right: -12vh;
+}
+
+.arrow_down{
+      bottom: -45vh;
+    left: -3vh;
 }
 
 .principlesSticky{
@@ -615,6 +626,18 @@
   max-width: 70ch;
 }
 
+  .exp_container{
+    padding: 0vh 0vh 5vh 0vh!important; 
+    padding-right: 0!important;
+    padding-left: 0!important;
+  }
+
+
+  .principleCard{
+    box-shadow: 0 18px 16px rgba(0,0,0,0.10),
+    0 2px 10px rgba(0,0,0,0.06)
+  }
+
 /* Collage / gallery layout (inspired by editorial portfolios) */
 /* Projects list (no grid) */
 .galleryGrid{
@@ -760,6 +783,19 @@
 
   .principlesGrid{
     grid-template-columns: 1fr;
+  }
+
+  .principleCard{
+    height: 340px;
+    width: 220px;
+  }
+
+  .facts{
+    display: contents;
+  }
+
+  .helloo{
+    padding: 22px;
   }
 }
 
