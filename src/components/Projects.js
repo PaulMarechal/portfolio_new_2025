@@ -105,6 +105,7 @@ function Projets() {
       'OpusLyra-F.ogg',
     ];
 
+    
     const randomSong = songs[Math.floor(Math.random() * songs.length)];
     const audio = new Audio(`https://www.opusmajor.io/audio/${randomSong}`);
     audio.volume = 0.65;
@@ -203,7 +204,7 @@ function Projets() {
                 'https://paulmarechal.xyz/portfolio/old/',
                 'https://devxr.fr/terrasse', 
               ][i]} target="_blank" rel="noopener noreferrer">
-                <span>Watch now</span>
+                <span>Visiter</span>
               </a>
               <img
                 src={`https://paulmarechal.xyz/assets/images_projets/${i}.webp`}
