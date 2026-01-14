@@ -849,13 +849,31 @@
   margin-bottom: 30vw;
 }
 
-.projectsIntro .sectionHeader h2{
+.projectsIntro .sectionHeader h2, .gallerySideTitle{
   margin-bottom: 10px;
+  font-size: clamp(18px, 2.2vw, 24px);
+  text-transform: uppercase;
+  letter-spacing: 0.10em;
+  font-weight: 800;
+  text-transform: uppercase;
 }
 
-.projectsIntro .sectionHeader p{
+.gallerySideTitle{
+  font-size: 14px;;
+}
+
+.projectsIntro .sectionHeader p, .gallerySideDesc{
   margin: 0;
   max-width: 70ch;
+  margin: 14px 0 0;
+  max-width: 60ch;
+  font-size: 20px;
+  opacity: 0.85;
+  font-weight: 200;
+}
+
+.gallerySideDesc{
+  font-size: 17px;
 }
 
 .scatterBlock{
