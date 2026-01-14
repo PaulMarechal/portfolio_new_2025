@@ -167,3 +167,59 @@
     grid-template-columns: 1fr;
   }
 }
+
+@media (max-width: 768px) {
+  /* Make the 3D canvas cover the full screen on mobile */
+  .contact-canvas-fixed {
+    position: fixed !important;
+    left: 0;
+    right: 0;
+    top: 52vh;               /* canvas starts under the 50vh panel */
+    width: 100vw !important;
+    height: 48vh !important; /* visible area below the panel */
+    margin-left: 0 !important;
+    z-index: 0;
+  }
+
+  /* Same width/gutters as other pages */
+  .contact-page.is-contact {
+    width: 100% !important;
+    margin-left: 0 !important;
+    height: 68vh;
+  }
+
+  .contact-container {
+    width: calc(100% - 14px) !important; /* 24px left/right */
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+
+  /* The frosted panel should not take full height */
+  .contact-stage {
+    min-height: 0 !important;
+    height: 50vh;
+    max-height: 50vh;
+    overflow: visible;
+  }
+
+  /* Keep content readable within the shorter panel */
+  .contact-content {
+    padding: 28px !important;
+    height: 100%;
+  }
+
+  /* Slightly smaller title so it doesn't get cropped */
+  .contact-title {
+    font-size: 38px;
+    line-height: 1.05;
+  }
+
+  /* Ensure only the page scrolls (no nested scrollbars) */
+  .contact-stage {
+    overflow: visible;
+  }
+
+  .contact-page {
+    overflow-y: auto;
+  }
+}

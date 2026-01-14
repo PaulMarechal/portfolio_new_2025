@@ -96,11 +96,20 @@ function ContactForm() {
 
 function Contact() {
   const [isReady, setIsReady] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
     // Let the first paint happen, then trigger the CSS transition
     const id = requestAnimationFrame(() => setIsReady(true));
-    return () => cancelAnimationFrame(id);
+
+    const checkMobile = () => setIsMobile(window.innerWidth <= 768);
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+
+    return () => {
+      cancelAnimationFrame(id);
+      window.removeEventListener('resize', checkMobile);
+    };
   }, []);
 
   return (
@@ -122,7 +131,10 @@ function Contact() {
         </mesh> */}
 
         {/* Push the geometry to the right so it “floats” in the black area */}
-        <group position={[0, 0, 0]}>
+        <group
+          position={isMobile ? [0, -0.55, 0] : [0, 0, 0]}
+          scale={isMobile ? 0.72 : 1}
+        >
           <RotatingGeometry />
         </group>
 
