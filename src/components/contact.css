@@ -159,9 +159,6 @@
 }
 
 @media (max-width: 780px) {
-  .contact-content {
-    padding: 28px;
-  }
 
   .contact-row {
     grid-template-columns: 1fr;
@@ -204,9 +201,13 @@
 
   /* Keep content readable within the shorter panel */
   .contact-content {
-    padding: 28px !important;
+    padding: 0px !important;
     height: 100%;
   }
+
+    .contact-row {
+        gap: 0;
+    }
 
   /* Slightly smaller title so it doesn't get cropped */
   .contact-title {
@@ -222,4 +223,38 @@
   .contact-page {
     overflow-y: auto;
   }
+
+  .contact-field{
+    gap: 0;
+  }
+
+  .contact-field label{display: none;}
+
+  .contact-card{
+    padding: 0;
+    background: none;
+    border: none;
+  }
+
+
+    .contact-field input,
+    .contact-field textarea {
+        background-color: #fff;
+        color: #3D3D3D;
+        padding: 6px 12px;
+    }
+
+    .contact-field input::placeholder,
+    .contact-field textarea::placeholder {
+        color: #d1d1d1;
+    }
+
+    .contact-btn{
+        padding: 6px 12px; 
+        background: #fff;
+        color: #3D3D3D;
+        left: 50%;
+        position: absolute;
+        transform: translate(-50%);
+    }
 }
