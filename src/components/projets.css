@@ -383,7 +383,7 @@
     height: min(56vh, 520px);
     transform: translateY(-6px);
     box-shadow: 0 24px 80px rgba(0,0,0,0.14);
-    margin-bottom: 10px;
+    margin-bottom: 22px;
   }
 
   /* Article becomes normal flow */
@@ -506,12 +506,12 @@
     color: rgba(255,255,255,0.92);
     background: rgba(0,0,0,0.19);
     border: none;
-    border-radius: 19px;
+    border-radius: 22px;
     padding: 12px 12px;
     backdrop-filter: blur(3px);
     max-height: 52%;
     overflow: auto;
-    margin-bottom: -4vh;
+    bottom: -70px;
 
     backdrop-filter: blur(14px) saturate(1.25) brightness(0.9);
     -webkit-backdrop-filter: blur(14px) saturate(1.25) brightness(0.9);
@@ -530,7 +530,6 @@
     box-shadow: 0 18px 50px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.16);
     padding-top: 15vh;
     padding-bottom: 6vh;
-    margin-bottom: -7vh;
   }
 
   ul.item-grid.isMobile li[data-active='true'] article p{
