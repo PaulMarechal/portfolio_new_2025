@@ -115,15 +115,17 @@
       height: 18px;
       line-height: 1;
       color: inherit;
-      
+      font-weight: 200;
+      transition: font-weight .5s ease-out;
 
       &:is(:focus-visible, :hover) {
         outline: none;
         span {
-          text-decoration: underline;
-          text-underline-offset: 4px;
+          text-decoration: none;
+          font-weight: 600;
         }
       }
+
 
       span {
         display: inline-block;
@@ -303,6 +305,17 @@
   }
 }
 
+.link_projets{
+  color: #3D3D3D!important;
+  text-decoration: none;
+  font-weight: 200;
+  transition: font-weight .5s ease-out;
+}
+
+.link_projets:hover{
+  font-weight: 600;
+  text-decoration: none;
+}
 /* =============================
    Mobile layout: stacked cards (porte-carte)
    ============================= */

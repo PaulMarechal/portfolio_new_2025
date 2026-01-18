@@ -137,7 +137,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 0; /* already clipped by wrapper */
+  border-radius: 0; 
 }
 
 .heroMeta{
@@ -154,6 +154,7 @@
   font-size: 23px;
   opacity: 0.85;
   font-weight: 200;
+  padding-left: 20px;
 }
 
 .heroLinks{

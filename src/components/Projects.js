@@ -153,7 +153,7 @@ function Projets() {
       <ul
         className={`item-grid ${isMobile ? 'isMobile' : ''}`}
         ref={listRef}
-        onMouseOver={!isMobile ? playSound : undefined}
+        // onMouseOver={!isMobile ? playSound : undefined}
       >
         {[...Array(9)].map((_, i) => (
           <li
@@ -176,8 +176,8 @@ function Projets() {
                     "Développement d’un site vitrine pour une avocate spécialisée. L’objectif : transmettre professionnalisme et confiance avec un design sobre, élégant et responsive. Intégration d’animations douces et de composants pour faciliter la prise de rendez-vous. L’objectif : inspirer confiance et faciliter la prise de contact.", 
                     "Conception d’un site expérimental entièrement en 3D utilisant Three.js. Navigation fluide entre différentes scènes, jeux de lumières, textures PBR et interactions en temps réel. Ce projet met en valeur la capacité à combiner performance, design et innovation technologique dans un environnement web.", 
                     "DevXR est la structure que j’ai fondée pour regrouper mes projets en WebXR. Le site présente à la fois des démos techniques, des expérimentations immersives et des cas d’usage concrets, le tout accessible directement depuis un navigateur. L’objectif : montrer aux entreprises et au grand public tout le potentiel de la réalité virtuelle, augmentée et mixte sur le web, sans application à installer. Démos immersives, tests techniques, proof-of-concepts… Un terrain d’expérimentation pour montrer les capacités du XR directement dans le navigateur.",
-                    "Développement d’un système de cartes augmentées interactives. En scannant une carte via un smartphone, une animation 3D personnalisée se déclenche en réalité augmentée sur la carte. Idéal pour des projets de gamification, d’éducation ou de communication innovante. Projet mêlant design, tech et accessibilité pour des expériences enrichies.", 
-                    "Ancien portfolio permettant de voir la scene a la fois en 3D et de se projeter en VR dans la scene pour profiter pleinement des décors. On peut voir les différents éléménts a la fois avec les joystick et les mains ( testé avec Oculus Quest 2 et 3).",
+                    "Développement d’un système de cartes augmentées interactives. En scannant une carte via un smartphone, une animation 3D se déclenche en réalité augmentée sur la carte. Idéal pour des projets de gamification, d’éducation ou de communication innovante. Projet mêlant design, tech et accessibilité pour des expériences enrichies.", 
+                    "Ancien portfolio permettant de voir la scene a la fois en 3D mais aussi de se projeter en VR (avec un casque) pour profiter pleinement des décors. On peut voir les différents éléménts a la fois avec les joystick et les mains ( testé avec Oculus Quest 2 et 3).",
                     "Création d'un site pour simuler une terrasse en 3D", 
                 ][i]}
               </p>
@@ -196,7 +196,7 @@ function Projets() {
                     ][i]}
                 </svg>
 
-              <a href={[
+              <a className="link_projets" href={[
                 'https://www.aero-bay.com/', 
                 'https://catacombes.xyz', 
                 'https://www.dsautomobiles.fr/modeles-ds/dsn8.html', 
@@ -225,11 +225,11 @@ function Projets() {
           </li>
         ))}
       </ul>
-      {!isMobile && (
+      {/* {!isMobile && (
         <div onClick={playSound} className="click-to-play">
           Test (click to play random sound)
         </div>
-      )}
+      )} */}
     </div>
   );
 }

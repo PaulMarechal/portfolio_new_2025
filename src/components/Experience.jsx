@@ -906,13 +906,13 @@ export default function Experience() {
                 size: 'sm',
                 speed: 1.8,
               },
-              {
-                src: asset('assets/images/carousel/sophie_marechal_avocat.webp'),
-                title: 'Site vitrine',
-                desc: 'Sobriété,\ntypographie,\nSEO',
-                size: 'md',
-                speed: -0.7,
-              },
+            //   {
+            //     src: asset('assets/images/carousel/sophie_marechal_avocat.webp'),
+            //     title: 'Site vitrine',
+            //     desc: 'Sobriété,\ntypographie,\nSEO',
+            //     size: 'md',
+            //     speed: -0.7,
+            //   },
               {
                 src: asset('assets/images/carousel/portfolio_old.webp'),
                 title: 'Portfolio (ancien)',
