@@ -1,166 +1,225 @@
-import React, { useRef, useEffect, useState } from 'react';
-import { useForm, ValidationError } from '@formspree/react';
-import { Canvas, useFrame } from '@react-three/fiber';
-import { OrbitControls, Center, MeshTransmissionMaterial, Environment } from '@react-three/drei';
-import './contact.css';
+import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { useReducedMotion } from "./Primitives";
+import "./contact.css";
 
-function RotatingGeometry() {
-  const meshRef = useRef();
-
-  useFrame((_, delta) => {
-    if (!meshRef.current) return;
-    meshRef.current.rotation.x += delta * 0.25;
-    meshRef.current.rotation.y += delta * 0.35;
-  });
-
-  return (
-    <Center>
-      <mesh ref={meshRef}>
-        <icosahedronGeometry args={[1.1, 0]} />
-        <MeshTransmissionMaterial
-          /* glass */
-          transmission={1}
-          roughness={0.2}
-          thickness={0.3}
-          ior={1.4}
-          chromaticAberration={0.03}
-          anisotropy={0.1}
-          distortion={0.2}
-          distortionScale={0.35}
-          temporalDistortion={0.12}
-          /* quality */
-          samples={10}
-          resolution={1024}
-          backside
-          backsideThickness={1.2}
-          /* subtle tint */
-          attenuationDistance={1.5}
-          attenuationColor="#ffffff"
-        />
-      </mesh>
-    </Center>
-  );
-}
+const OpticalScene = lazy(() => import("./OpticalScene"));
+const CONTACT_EMAIL = "devxr.fr@gmail.com";
 
 function ContactForm() {
-  const [state, handleSubmit] = useForm('xkgdloyw');
+  const [status, setStatus] = useState("idle");
+  const [fieldErrors, setFieldErrors] = useState({});
+  const requestRef = useRef(null);
+  const feedbackRef = useRef(null);
 
-  if (state.succeeded) {
-    return (
-      <div className="contact-card">
-        <p className="contact-success">Merci ! Je reviens vers vous rapidement.</p>
-      </div>
-    );
+  useEffect(() => () => requestRef.current?.abort(), []);
+  useEffect(() => {
+    if (status === "success" || status === "error")
+      feedbackRef.current?.focus();
+  }, [status]);
+
+  async function submit(event) {
+    event.preventDefault();
+    if (requestRef.current) return;
+    const body = new FormData(event.currentTarget);
+    const controller = new AbortController();
+    requestRef.current = controller;
+    setFieldErrors({});
+    setStatus("submitting");
+    try {
+      const response = await fetch("https://formspree.io/f/xkgdloyw", {
+        method: "POST",
+        body,
+        headers: { Accept: "application/json" },
+        signal: controller.signal,
+      });
+      if (response.ok) {
+        setStatus("success");
+      } else {
+        const payload = await response.json().catch(() => null);
+        const errors = {};
+        for (const error of payload?.errors || []) {
+          if (["email", "name", "message"].includes(error.field)) {
+            errors[error.field] = "Vérifiez ce champ avant de réessayer.";
+          }
+        }
+        setFieldErrors(errors);
+        setStatus("error");
+      }
+    } catch (error) {
+      if (error.name !== "AbortError") setStatus("error");
+    } finally {
+      requestRef.current = null;
+    }
   }
 
+  if (status === "success")
+    return (
+      <div
+        className="contact-feedback contact-feedback-success"
+        role="status"
+        aria-live="polite"
+        tabIndex={-1}
+        ref={feedbackRef}
+      >
+        <span className="contact-success-mark" aria-hidden="true">
+          ↗
+        </span>
+        <h2>Merci pour votre message.</h2>
+        <p>
+          Votre message a bien été transmis. Je reviens vers vous rapidement.
+        </p>
+      </div>
+    );
+
   return (
-    <form className="contact-card" onSubmit={handleSubmit}>
-      <div className="contact-row">
+    <form
+      className="contact-form"
+      onSubmit={submit}
+      aria-label="Envoyer un message à Paul Maréchal"
+      aria-busy={status === "submitting"}
+    >
+      <p className="contact-form-heading">Parlons de votre projet.</p>
+      <div className="contact-form-row">
         <div className="contact-field">
-          <label htmlFor="email">Email</label>
+          <label htmlFor="contact-name">
+            Votre nom <span>(requis)</span>
+          </label>
           <input
-            id="email"
-            type="email"
-            name="email"
-            placeholder="johndoe@gmail.com"
-            required
-          />
-          <ValidationError prefix="Email" field="email" errors={state.errors} />
-        </div>
-
-        <div className="contact-field">
-          <label htmlFor="name">Name</label>
-          <input
-            id="name"
-            type="text"
+            id="contact-name"
             name="name"
-            placeholder="John Doe"
+            type="text"
+            autoComplete="name"
+            placeholder="Comment vous appelez-vous ?"
             required
+            maxLength={120}
+            aria-invalid={!!fieldErrors.name}
+            aria-describedby={
+              fieldErrors.name ? "contact-name-error" : undefined
+            }
           />
-          <ValidationError prefix="Name" field="name" errors={state.errors} />
+          {fieldErrors.name ? (
+            <p id="contact-name-error" className="contact-field-error">
+              {fieldErrors.name}
+            </p>
+          ) : null}
+        </div>
+        <div className="contact-field">
+          <label htmlFor="contact-email">
+            Votre email <span>(requis)</span>
+          </label>
+          <input
+            id="contact-email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            placeholder="vous@entreprise.fr"
+            required
+            maxLength={254}
+            aria-invalid={!!fieldErrors.email}
+            aria-describedby={
+              fieldErrors.email ? "contact-email-error" : undefined
+            }
+          />
+          {fieldErrors.email ? (
+            <p id="contact-email-error" className="contact-field-error">
+              {fieldErrors.email}
+            </p>
+          ) : null}
         </div>
       </div>
-
-      <div className="contact-field">
-        <label htmlFor="message">Message</label>
-        <textarea id="message" name="message" placeholder="Votre message" required />
-        <ValidationError prefix="Message" field="message" errors={state.errors} />
+      <div className="contact-field contact-message-field">
+        <label htmlFor="contact-message">
+          Votre idée <span>(requis)</span>
+        </label>
+        <textarea
+          id="contact-message"
+          name="message"
+          placeholder="Le contexte, l’envie, ce que vous imaginez…"
+          required
+          rows={5}
+          maxLength={12000}
+          aria-invalid={!!fieldErrors.message}
+          aria-describedby={
+            fieldErrors.message ? "contact-message-error" : undefined
+          }
+        />
+        {fieldErrors.message ? (
+          <p id="contact-message-error" className="contact-field-error">
+            {fieldErrors.message}
+          </p>
+        ) : null}
       </div>
-
-      <button className="contact-btn" type="submit" disabled={state.submitting}>
-        {state.submitting ? 'Envoi…' : 'Envoyer'}
-      </button>
+      {status === "error" ? (
+        <div
+          className="contact-feedback contact-feedback-error"
+          role="alert"
+          tabIndex={-1}
+          ref={feedbackRef}
+        >
+          <p>
+            L’envoi n’a pas abouti. Votre message est conservé dans le
+            formulaire : vous pouvez réessayer ou m’écrire à{" "}
+            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+          </p>
+        </div>
+      ) : null}
+      <div className="contact-form-bottom">
+        <p>
+          Une idée, un contexte,
+          <br />
+          et la conversation commence.
+        </p>
+        <button type="submit" disabled={status === "submitting"}>
+          {status === "submitting" ? "Envoi en cours…" : "Envoyer le message"}
+          <span aria-hidden="true">↗</span>
+        </button>
+      </div>
     </form>
   );
 }
 
-function Contact() {
-  const [isReady, setIsReady] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    // Let the first paint happen, then trigger the CSS transition
-    const id = requestAnimationFrame(() => setIsReady(true));
-
-    const checkMobile = () => setIsMobile(window.innerWidth <= 768);
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-
-    return () => {
-      cancelAnimationFrame(id);
-      window.removeEventListener('resize', checkMobile);
-    };
-  }, []);
-
+export default function Contact() {
+  const reducedMotion = useReducedMotion();
   return (
-    <div className={`contact-page ${isReady ? 'is-contact' : ''}`}>
-      {/* Full-viewport canvas behind everything (outside .container) */}
-      <Canvas
-        className="contact-canvas-fixed"
-        camera={{ position: [0, 0, 4.2], fov: 50 }}
-        dpr={[1, 1.75]}
-      >
-        <ambientLight intensity={0.6} />
-        <directionalLight position={[3, 3, 3]} intensity={1.0} />
-        <Environment preset="city" />
-
-        {/* Backdrop for the glass to refract */}
-        {/* <mesh position={[2.2, 0.1, -2.4]} rotation={[0, 0, 0]}>
-          <planeGeometry args={[8, 6]} />
-          <meshStandardMaterial color="#0b0b0c" />
-        </mesh> */}
-
-        {/* Push the geometry to the right so it “floats” in the black area */}
-        <group
-          position={isMobile ? [0, -0.55, 0] : [0, 0, 0]}
-          scale={isMobile ? 0.72 : 1}
-        >
-          <RotatingGeometry />
-        </group>
-
-        <OrbitControls
-          makeDefault
-          enableDamping
-          dampingFactor={0.12}
-          enablePan={false}
-          enableZoom={false}
-        />
-      </Canvas>
-
-      {/* Your content card inside the layout container */}
-      <div className="container contact-container">
-        <div className="contact-stage">
-          <div className="contact-overlay" />
-
-          <div className="contact-content">
-            <h1 className="contact-title">Contact</h1>
-            <p className="contact-subtitle">Un message, une mission, une idée ?</p>
-            <ContactForm />
+    <div className="contact-page page">
+      <div className="contact-inner">
+        <header className="contact-intro">
+          <p className="contact-kicker">
+            Contact / Commençons une conversation
+          </p>
+        </header>
+        <div className="contact-layout">
+          <div className="contact-invitation">
+            <h1 className="contact-title">
+              CRÉONS UNE
+              <br />
+              EXPÉRIENCE
+              <br />
+              <span>QUI MARQUE.</span>
+            </h1>
+            <p>
+              Une interface à repenser.
+              <br />
+              Une expérience 3D à imaginer.
+              <br />
+              Une idée qui mérite de prendre vie.
+            </p>
+            <a className="contact-email" href={`mailto:${CONTACT_EMAIL}`}>
+              {CONTACT_EMAIL}
+              <span aria-hidden="true">↗</span>
+            </a>
+            <div className="contact-optical" aria-hidden="true">
+              <Suspense fallback={<div className="contact-optical-fallback" />}>
+                <OpticalScene mode="contact" reducedMotion={reducedMotion} />
+              </Suspense>
+            </div>
+            <span className="contact-object-caption" aria-hidden="true">
+              De l’idée à la matière.
+            </span>
           </div>
+          <ContactForm />
         </div>
       </div>
     </div>
   );
 }
-
-export default Contact;

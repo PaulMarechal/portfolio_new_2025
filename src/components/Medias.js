@@ -1,42 +1,104 @@
-import React from 'react';
-import './medias.css'; 
+import React, { useRef } from "react";
+import { Link } from "react-router-dom";
+import GlassRefraction from "./GlassRefraction";
+import { Arrow } from "./Primitives";
+import "./medias.css";
 
-function Medias() {
+const articles = [
+  {
+    id: "mac4ever",
+    name: "Mac4Ever",
+    category: "Technologie & innovation",
+    title: "Une plongée virtuelle dans les catacombes interdites de Paris.",
+    text: "Le projet Catacombes et la captation LiDAR de l’iPhone, au service d’une exploration immersive du patrimoine souterrain.",
+    url: "https://www.mac4ever.com/divers/185476-plongee-virtuelle-dans-les-catacombes-interdites-de-paris",
+  },
+  {
+    id: "numerama",
+    name: "Numerama",
+    category: "Culture numérique",
+    title: "Explorer les catacombes en 3D et en réalité virtuelle.",
+    text: "Une autre façon de découvrir les souterrains parisiens : une visite interactive accessible directement dans le navigateur.",
+    url: "https://www.numerama.com/tech/1266844-visitez-les-catacombes-de-paris-en-3d-et-en-vr-avec-ce-site.html",
+  },
+  {
+    id: "paris-zigzag",
+    name: "Paris ZigZag",
+    category: "Patrimoine & découvertes",
+    title: "Un nouveau regard sur le Paris souterrain.",
+    text: "Une exploration du patrimoine caché de la capitale, à la rencontre de l’histoire, de la culture et de l’expérience numérique.",
+    url: "https://www.pariszigzag.fr/insolite/histoire-insolite-paris/une-visite-inedite-dans-les-catacombes-patrimoine-meconnu-des-souterrains-parisiens",
+  },
+];
 
-    return (
-        <div className="container">
-            <div className="display_all_articles">
-                <div className="main_div_articles">
-                    <img src="https://paulmarechal.xyz/assets/images_articles/mac4ever.webp" alt="Capture d'écran d'un article Mac4Ever sur catacombes.xyz"/>
-                    <h3>Mac4Ever</h3>
-                    <p>
-                        Site de référence pour les passionnés de tech et d’univers Apple, <strong>Mac4Ever</strong> a consacré un article à mon projet de visite virtuelle des catacombes interdites de Paris. Ils mettent en avant l’utilisation du LiDAR de l’iPhone et d’outils 3D pour créer une immersion inédite.
-                    </p>
-                    <a href="https://www.mac4ever.com/divers/185476-plongee-virtuelle-dans-les-catacombes-interdites-de-paris" target="_blank" rel="noopener noreferrer">Visiter</a>
-                </div>
+function MediaCard({ article }) {
+  const surface = useRef(null);
 
-                <div className="main_div_articles">
-                    <img src="https://paulmarechal.xyz/assets/images_articles/numerama.webp" alt="Capture d'écran d'un article Numérama sur catacombes.xyz"/>
-                    <h3>Numerama</h3>
-                    <p>
-                        Média en ligne spécialisé dans l’innovation, le numérique et la culture tech, <strong>Numerama</strong> présente mon site comme une nouvelle façon d’explorer les catacombes parisiennes, grâce à la 3D et la réalité virtuelle. Un projet qui mêle histoire, patrimoine et technologie immersive.
-                    </p>
-                    <a href="https://www.numerama.com/tech/1266844-visitez-les-catacombes-de-paris-en-3d-et-en-vr-avec-ce-site.html" target="_blank" rel="noopener noreferrer">Visiter</a>
-                </div>
-
-                <div className="main_div_articles">
-                    <img src="https://paulmarechal.xyz/assets/images_articles/parisZigZag.webp" alt="Capture d'écran d'un article Paris Zig Zag sur catacombes.xyz"/>
-                    <h3>Paris ZigZag</h3>
-                    <p>
-                        <strong>Paris ZigZag</strong>, média connu pour ses explorations insolites de la capitale, met en avant mon initiative comme une plongée unique dans le patrimoine caché de Paris. Ils évoquent l’approche originale de mon projet et son aspect culturel autour des catacombes méconnues.
-                    </p>
-                    <a href="https://www.pariszigzag.fr/insolite/histoire-insolite-paris/une-visite-inedite-dans-les-catacombes-patrimoine-meconnu-des-souterrains-parisiens" target="_blank" rel="noopener noreferrer">Visiter</a>
-                </div>
-            </div>
-
-            
-        </div>
-    );
+  return (
+    <article className="medias-card liquid-glass" ref={surface}>
+      <GlassRefraction surface={surface} displacement={34} />
+      <div className="medias-card-image">
+        <img
+          src={`${process.env.PUBLIC_URL}/assets/images/press/${article.id}.webp`}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          width="960"
+          height="600"
+        />
+      </div>
+      <div className="medias-card-copy">
+        <p className="eyebrow">{article.category}</p>
+        <h2>{article.name}</h2>
+        <p className="medias-card-title">{article.title}</p>
+        <p className="medias-card-description">{article.text}</p>
+        <a
+          className="text-link"
+          href={article.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Lire l’article de ${article.name} (nouvel onglet)`}
+        >
+          Lire l’article <Arrow direction="diagonal" />
+        </a>
+      </div>
+    </article>
+  );
 }
 
-export default Medias;
+export default function Medias() {
+  return (
+    <div className="medias-page">
+      <div className="medias-inner">
+        <header className="collection-intro">
+          <div className="medias-heading">
+            <p className="eyebrow">
+              <span className="tiny-line" aria-hidden="true" /> Revue de presse
+            </p>
+            <h1>
+              Médias<span>.</span>
+            </h1>
+          </div>
+          <p>
+            Trois regards sur Catacombes, une visite immersive des souterrains
+            parisiens.
+          </p>
+        </header>
+        <section
+          className="medias-articles"
+          aria-label="Articles consacrés au projet Catacombes"
+        >
+          {articles.map((article) => (
+            <MediaCard article={article} key={article.id} />
+          ))}
+        </section>
+        <div className="collection-outro medias-outro">
+          <p>Rendre accessible ce qui se cache sous nos pieds.</p>
+          <Link className="text-link" to="/projets/catacombes">
+            Découvrir Catacombes <Arrow />
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}

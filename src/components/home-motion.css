@@ -1,0 +1,562 @@
+/* A continuous, native-scroll story. Canvas remains an enhancement of real links. */
+.immersive-home {
+  --hero-progress: 0;
+  --page-progress: 0;
+  overflow: clip;
+}
+.immersive-home .hero-copy {
+  transform: translate3d(0, calc(var(--hero-progress) * -65px), 0);
+  opacity: calc(1 - var(--hero-progress) * 1.15);
+  will-change: transform, opacity;
+}
+.immersive-home .hero-scene {
+  transform: translate3d(0, calc(var(--hero-progress) * 65px), 0);
+  will-change: transform;
+}
+.immersive-home .hero-actions {
+  display: flex;
+  align-items: flex-end;
+  gap: 30px;
+  margin-top: 30px;
+  pointer-events: auto;
+}
+.immersive-home .hero-actions .hero-cta {
+  margin-top: 0;
+}
+.immersive-home .hero-contact-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 10px;
+  padding: 12px 0;
+  color: #999aa2;
+  line-height: 1.5;
+}
+.immersive-home .hero-contact-link .arrow {
+  width: 16px;
+}
+.immersive-home .hero-contact-link:hover {
+  color: var(--paper);
+}
+.immersive-home .selected-work {
+  --chapter-enter: 1;
+  --line: rgb(238 237 232 / 18%);
+  position: relative;
+  padding: 54px var(--gutter) 32px;
+  scroll-margin-top: -58px;
+  color: var(--paper);
+  background: var(--ink);
+  color-scheme: dark;
+}
+.immersive-home .gallery-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  transform: translateY(calc((1 - var(--chapter-enter)) * 16px));
+  opacity: calc(0.5 + var(--chapter-enter) * 0.5);
+}
+.immersive-home .gallery-heading h2 {
+  font-size: clamp(21px, 2.35vw, 36px);
+  line-height: 1.15;
+  font-weight: 500;
+  letter-spacing: -0.055em;
+}
+.immersive-home .gallery-heading h2 > span {
+  color: #b6b4af;
+}
+.immersive-home .gallery-heading > p {
+  color: #b6b4af;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.immersive-home .immersive-stage {
+  position: relative;
+  height: clamp(420px, 67vh, 680px);
+  margin: 16px calc(-1 * var(--gutter)) 0;
+  outline-offset: -8px;
+  touch-action: pan-y;
+}
+.immersive-home .scene-placeholder-gallery,
+.immersive-home .optical-scene-fallback--gallery {
+  position: absolute;
+  inset: 0;
+}
+.immersive-home .scene-placeholder-gallery img,
+.immersive-home .optical-scene-fallback--gallery img {
+  position: absolute;
+  left: 42%;
+  top: 45%;
+  width: min(61%, 1050px);
+  max-height: 72%;
+  object-fit: contain;
+  transform: translate(-50%, -50%);
+  opacity: 1;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.immersive-home .gallery-titles {
+  --title-stride: min(77vw, 1120px);
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  color: #fff;
+  mix-blend-mode: difference;
+  overflow: clip;
+  pointer-events: none;
+}
+.immersive-home .gallery-title {
+  --title-distance: calc(
+    var(--title-position) - var(--gallery-visual-position, var(--gallery-position))
+  );
+  --title-drift: max(var(--title-distance), calc(-1 * var(--title-distance)));
+  position: absolute;
+  inset: auto var(--gutter) 5%;
+  font-size: clamp(36px, var(--title-size), 142px);
+  font-weight: 600;
+  line-height: 0.91;
+  letter-spacing: -0.08em;
+  overflow-wrap: anywhere;
+  transform: translate3d(calc(var(--title-distance) * var(--title-stride)), 0, 0);
+  opacity: max(0, calc(1 - var(--title-drift) * 1.15));
+}
+.immersive-home .active-project h3 {
+  font: inherit;
+  letter-spacing: inherit;
+}
+.immersive-home .active-project a {
+  pointer-events: auto;
+}
+.immersive-home .active-project a:hover,
+.immersive-home .active-project a:focus-visible {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.12em;
+}
+.immersive-home .gallery-controls {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px auto;
+  grid-template-areas: "previous index next collection";
+  gap: 16px;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.immersive-home .gallery-controls .round-button {
+  width: 44px;
+  height: 44px;
+}
+.immersive-home .previous-project {
+  grid-area: previous;
+}
+.immersive-home .next-project {
+  grid-area: next;
+}
+.immersive-home .gallery-minimap {
+  grid-area: index;
+  display: flex;
+  justify-content: center;
+}
+.immersive-home .gallery-minimap button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(22px, 3.25vw, 42px);
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.immersive-home .gallery-minimap button > span {
+  width: 1px;
+  height: calc(14px - var(--distance) * 1.5px);
+  background: #82817c;
+  transition: height 280ms, background 280ms;
+}
+.immersive-home .gallery-minimap button[aria-pressed="true"] > span {
+  height: 28px;
+  width: 2px;
+  background: var(--paper);
+}
+.immersive-home .gallery-minimap button:hover > span,
+.immersive-home .gallery-minimap button:focus-visible > span {
+  background: var(--paper);
+}
+.immersive-home .gallery-minimap button::after {
+  content: attr(data-title);
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 100%;
+  padding: 6px 9px;
+  background: var(--paper);
+  color: var(--ink);
+  white-space: nowrap;
+  font-size: 10px;
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  pointer-events: none;
+  transition: opacity 180ms, transform 180ms;
+}
+.immersive-home .gallery-minimap button:hover::after,
+.immersive-home .gallery-minimap button:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.immersive-home .gallery-collection-link {
+  grid-area: collection;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  min-height: 44px;
+  margin-left: 12px;
+  font-size: 11px;
+}
+.immersive-home .gallery-collection-link .arrow {
+  width: 17px;
+}
+@media (max-width: 700px) {
+  .immersive-home .selected-work {
+    padding-top: 44px;
+    scroll-margin-top: -40px;
+  }
+  .immersive-home .gallery-heading > p {
+    display: none;
+  }
+  .immersive-home .immersive-stage {
+    height: clamp(290px, 40svh, 365px);
+    margin-top: 6px;
+  }
+  .immersive-home .gallery-titles {
+    --title-stride: 91vw;
+  }
+  .immersive-home .gallery-title {
+    bottom: 23%;
+    font-size: clamp(36px, 10.75vw, 64px);
+    line-height: 0.96;
+  }
+  .immersive-home .gallery-controls {
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    grid-template-areas: "index index index" "previous collection next";
+    gap: 2px 10px;
+    padding-top: 4px;
+  }
+  .immersive-home .gallery-minimap button {
+    width: auto;
+    flex: 1;
+  }
+  .immersive-home .gallery-minimap button::after {
+    display: none;
+  }
+  .immersive-home .gallery-collection-link {
+    justify-content: center;
+    margin-left: 0;
+  }
+  .immersive-home .gallery-transition-poster,
+  .immersive-home .scene-placeholder-gallery img,
+  .immersive-home .optical-scene-fallback--gallery img {
+    left: 50%;
+    width: 82%;
+  }
+}
+.immersive-home .home-about {
+  --chapter-enter: 0;
+  position: relative;
+  z-index: 2;
+  border-radius: calc((1 - var(--chapter-enter)) * 44px)
+    calc((1 - var(--chapter-enter)) * 44px) 0 0;
+  clip-path: inset(
+    0 round calc((1 - var(--chapter-enter)) * 44px)
+      calc((1 - var(--chapter-enter)) * 44px) 0 0
+  );
+  transform: translateY(calc((1 - var(--chapter-enter)) * 35px));
+  padding-top: 100px;
+  box-shadow: 0 -35px 100px #0005;
+}
+.immersive-home .reveal-line {
+  display: block;
+  overflow: hidden;
+  overflow: clip;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.immersive-home .reveal-line > span {
+  display: block;
+  transform: translate3d(0, calc((1 - var(--chapter-enter)) * 105%), 0);
+  will-change: transform;
+}
+.immersive-home .reveal-line:nth-child(2) > span {
+  transform: translate3d(0, calc((1 - var(--chapter-enter)) * 125%), 0);
+}
+.immersive-home .home-about-copy {
+  transform: translateY(calc((1 - var(--chapter-enter)) * 70px));
+  opacity: calc(0.25 + var(--chapter-enter) * 0.75);
+}
+.immersive-home .home-contact {
+  --chapter-enter: 0;
+  padding-top: 125px;
+  padding-bottom: 110px;
+  background: radial-gradient(
+    ellipse at 85% calc(110% - var(--chapter-enter) * 35%),
+    #292c37 0,
+    #14151b 30%,
+    #09090c 70%
+  );
+}
+.immersive-home .home-contact h2 {
+  transform: translate3d(0, calc((1 - var(--chapter-enter)) * 70px), 0)
+    scale(calc(0.94 + var(--chapter-enter) * 0.06));
+  transform-origin: left center;
+  opacity: calc(0.25 + var(--chapter-enter) * 0.75);
+  will-change: transform;
+}
+.immersive-home .home-contact .contact-invitation {
+  transform: translateY(calc((1 - var(--chapter-enter)) * 30px));
+  opacity: var(--chapter-enter);
+}
+.story-minimap {
+  position: fixed;
+  right: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  z-index: 45;
+  color: #fff;
+  mix-blend-mode: difference;
+}
+.story-minimap > a {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+.story-minimap > a::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.story-minimap > a[aria-current="location"]::before {
+  opacity: 0.45;
+}
+.story-minimap .story-icon {
+  opacity: 0.52;
+  transition: opacity 0.2s;
+}
+.story-minimap > a[aria-current="location"] .story-icon,
+.story-minimap > a:hover .story-icon,
+.story-minimap > a:focus-visible .story-icon {
+  opacity: 1;
+}
+.story-minimap .story-label {
+  position: absolute;
+  right: 47px;
+  font-size: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  opacity: 0;
+  pointer-events: none;
+  white-space: nowrap;
+  transform: translateX(6px);
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+}
+.story-minimap > a:hover .story-label,
+.story-minimap > a:focus-visible .story-label {
+  opacity: 1;
+  transform: none;
+}
+.story-progress {
+  position: absolute;
+  right: -8px;
+  top: 22px;
+  bottom: 22px;
+  width: 1px;
+  background: #fff2;
+  pointer-events: none;
+}
+.story-progress::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: white;
+  transform: scaleY(var(--page-progress));
+  transform-origin: top;
+}
+@media (max-width: 1100px) {
+  .immersive-home .hero-actions {
+    gap: 20px;
+  }
+  .immersive-home .hero-contact-link {
+    font-size: 9px;
+  }
+  .story-minimap {
+    right: 12px;
+  }
+}
+@media (max-width: 700px) {
+  .story-minimap {
+    display: none;
+  }
+  .immersive-home .hero-actions {
+    display: block;
+    margin-top: 18px;
+  }
+  .immersive-home .hero-contact-link {
+    margin-top: 10px;
+    font-size: 10px;
+  }
+  .immersive-home .hero-section {
+    min-height: 900px;
+  }
+  .immersive-home .hero-scene {
+    inset: 46% -9% 5% -9%;
+  }
+  .immersive-home .home-about {
+    padding-top: 60px;
+  }
+  .immersive-home .home-about h2 {
+    font-size: clamp(40px, 12vw, 55px);
+  }
+  .immersive-home .home-contact {
+    padding-top: 75px;
+    padding-bottom: 75px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .immersive-home .gallery-title:not(.active-project) {
+    display: none;
+  }
+  .immersive-home .active-project {
+    transform: none;
+    opacity: 1;
+  }
+  .immersive-home .hero-copy,
+  .immersive-home .hero-scene,
+  .immersive-home .gallery-heading,
+  .immersive-home .home-about,
+  .immersive-home .reveal-line > span,
+  .immersive-home .home-about-copy,
+  .immersive-home .home-contact h2,
+  .immersive-home .home-contact .contact-invitation {
+    transform: none !important;
+    opacity: 1 !important;
+    clip-path: none !important;
+  }
+  .immersive-home .home-about {
+    border-radius: 0;
+  }
+}
+.immersive-home .home-about h2 {
+  font-size: clamp(42px, 5.9vw, 92px);
+}
+.immersive-home .reveal-line:nth-child(2) > span {
+  white-space: nowrap;
+}
+@media (max-width: 700px) {
+  .immersive-home .home-about-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .immersive-home .home-about h2 {
+    font-size: clamp(34px, 10.7vw, 55px);
+  }
+}
+@media (max-width: 700px) {
+  .immersive-home .hero-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .immersive-home .hero-contact-link {
+    margin-top: 0;
+  }
+}
+.immersive-home .hero-lens-caption {
+  position: absolute;
+  left: 54%;
+  right: 13.5%;
+  bottom: 12%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  color: #8e9096;
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  pointer-events: none;
+}
+.hero-lens-caption > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+.hero-lens-caption i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #c5cdd3;
+  box-shadow: 0 0 9px #b9c7d34d;
+}
+.hero-lens-caption .crystal-spin-button {
+  background: transparent;
+  border: 0;
+  padding: 8px 2px;
+  min-height: 36px;
+  color: #bfc4cb;
+  font: inherit;
+  letter-spacing: 0.04em;
+  font-size: 9px;
+  white-space: nowrap;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.hero-lens-caption .crystal-spin-button:hover {
+  color: #fff;
+}
+.hero-lens-caption .crystal-spin-button:focus-visible {
+  outline: 1px solid #ccd8e2;
+  outline-offset: 4px;
+}
+.crystal-spin-button > span {
+  display: inline-block;
+  margin-left: 8px;
+  font-size: 15px;
+}
+@media (max-width: 1000px) {
+  .immersive-home .hero-lens-caption {
+    left: 57%;
+    right: 10%;
+  }
+  .immersive-home .hero-lens-caption {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+  }
+}
+@media (max-width: 700px) {
+  .immersive-home .hero-lens-caption {
+    left: 50%;
+    right: auto;
+    bottom: 16px;
+    transform: translateX(-50%);
+    font-size: 8px;
+    align-items: center;
+  }
+  .hero-lens-caption .crystal-spin-button {
+    min-height: 44px;
+  }
+}

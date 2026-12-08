@@ -1,0 +1,476 @@
+.collection-page {
+  --collection-accent: #cbb7e9;
+  --collection-muted: #bcb6c3;
+  --collection-surface: #211d27;
+  --collection-border: #625a6d;
+  max-width: 1800px;
+  margin-inline: auto;
+  padding: clamp(102px, 11.8vh, 132px) var(--gutter) 72px;
+}
+
+.collection-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding-block: 13px;
+}
+
+.collection-page .project-filters {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px;
+  padding: 4px;
+  margin: 0;
+}
+
+.collection-page .project-filters button {
+  min-height: 44px;
+  padding: 6px clamp(12px, 1.4vw, 21px);
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #e4dfea;
+  font-size: 0.8125rem;
+  font-weight: 570;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background-color 170ms ease, color 170ms ease;
+}
+
+.collection-page .project-filters button:is(:hover, :focus-visible) {
+  background-color: rgb(215 202 237 / 10%);
+  color: #fff;
+}
+
+.collection-page .project-filters button:focus-visible {
+  outline-offset: -2px;
+}
+
+.collection-page .project-filters button[aria-pressed="true"] {
+  background-color: var(--collection-accent);
+  color: #21172d;
+}
+
+.collection-total {
+  flex-shrink: 0;
+  color: var(--collection-muted);
+  font-size: 0.78rem;
+  font-weight: 570;
+  font-variant-numeric: tabular-nums;
+}
+
+.project-cylinder {
+  --cylinder-caption-padding: clamp(17px, 2.1vw, 32px);
+  --cylinder-bottom-bleed: calc(var(--cylinder-caption-padding) - 4px);
+}
+
+.cylinder-stage {
+  --cylinder-stage-height: clamp(425px, 56svh, 670px);
+  position: relative;
+  container-type: inline-size;
+  height: calc(var(--cylinder-stage-height) + var(--cylinder-bottom-bleed));
+  /* Let the cards paint into the gap above the caption. */
+  margin-bottom: calc(-1 * var(--cylinder-bottom-bleed));
+  margin-inline: calc(var(--gutter) * -0.8);
+  overflow: clip;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+
+.cylinder-stage[data-dragging] {
+  cursor: grabbing;
+}
+
+.cylinder-stage:focus-visible {
+  outline: 2px solid var(--collection-accent);
+  outline-offset: 4px;
+}
+
+.cylinder-perspective {
+  --orbit-width-limit: min(38cqw, 650px, 78svh);
+  --orbit-radius-unit: calc(var(--orbit-width-limit) * 0.5625);
+  --orbit-corner: clamp(5px, 0.7cqw, 10px);
+  --orbit-step: 41cqw;
+  --orbit-shrink: 0.17;
+  --orbit-vertical-spread: 1;
+  --orbit-logo-size: 0.46;
+  position: absolute;
+  inset: 0 0 var(--cylinder-bottom-bleed);
+  perspective: clamp(395px, 55cqw, 850px);
+  transform-style: preserve-3d;
+}
+
+.collection-page .project-card {
+  --orbit-card-width: min(var(--orbit-width-limit), calc(var(--orbit-radius-unit) * 1.12 * var(--orbit-aspect)));
+  --orbit-card-height: calc(var(--orbit-card-width) / var(--orbit-aspect));
+  --orbit-x: calc(var(--orbit-lane) * var(--orbit-step));
+  --orbit-scale: calc(1 - var(--orbit-side) * var(--orbit-shrink));
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  width: var(--orbit-card-width);
+  height: var(--orbit-card-height);
+  translate: -50% -50%;
+  transform: translate3d(var(--orbit-x), calc(var(--orbit-radius-unit) * var(--orbit-y) * var(--orbit-vertical-spread)), calc(var(--orbit-radius-unit) * var(--orbit-z)))
+    rotateX(var(--orbit-angle)) rotateZ(var(--orbit-lean)) scale(var(--orbit-scale));
+  transform-style: preserve-3d;
+  border-radius: var(--orbit-corner);
+  pointer-events: none;
+}
+
+.collection-page .project-card:focus-visible {
+  outline-color: var(--collection-accent);
+}
+
+.collection-page .project-image-wrap {
+  position: relative;
+  height: 100%;
+  transform-style: preserve-3d;
+  border-radius: inherit;
+}
+
+.collection-page .project-image-wrap > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cylinder-print {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.cylinder-band {
+  position: absolute;
+  top: calc(50% + var(--band-base) + var(--band-y) * var(--orbit-bend));
+  left: 0;
+  width: 100%;
+  height: calc(var(--band-height) + 1.8px);
+  transform: translate3d(0, -50%, calc(var(--orbit-card-height) * var(--band-z) * var(--orbit-bend))) rotateX(calc(var(--band-angle) * var(--orbit-bend)));
+  transform-style: preserve-3d;
+}
+
+.cylinder-front,
+.cylinder-back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  opacity: var(--orbit-opacity);
+}
+
+.cylinder-front {
+  transform: translateZ(0.05px);
+  background-color: var(--collection-surface);
+  background-image: linear-gradient(rgb(24 20 34 / var(--orbit-shade)) 0 0), var(--orbit-image);
+  background-size: 100% 100%, 100% var(--orbit-card-height);
+  background-position: 0 0, 0 calc(50% + var(--orbit-card-height) * var(--band-image-offset));
+  background-repeat: no-repeat;
+}
+
+.cylinder-back {
+  transform: rotateX(180deg) translateZ(calc(var(--orbit-card-height) * 0.02));
+  border-radius: var(--orbit-corner);
+  background: linear-gradient(90deg, #302a38, #463d50 64%, #332e3b);
+}
+
+.cylinder-monogram {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  color: var(--paper);
+  font-size: calc(var(--orbit-card-height) * var(--orbit-logo-size));
+  font-weight: 550;
+  line-height: 1;
+  letter-spacing: -0.09em;
+  white-space: nowrap;
+}
+
+.cylinder-monogram > span {
+  color: var(--collection-accent);
+}
+
+.cylinder-band:first-child .cylinder-front {
+  border-radius: var(--orbit-corner) var(--orbit-corner) 0 0;
+}
+
+.cylinder-band:nth-last-child(2) .cylinder-front {
+  border-radius: 0 0 var(--orbit-corner) var(--orbit-corner);
+}
+
+.cylinder-stage:not([data-dragging]) .project-card[data-in-range] .cylinder-front,
+.cylinder-stage:not([data-dragging]) .project-card[data-active] .cylinder-card-action,
+.cylinder-stage[data-flat]:not([data-dragging]) .project-card[data-active] {
+  pointer-events: auto;
+}
+
+.cylinder-stage[data-flat] .project-card {
+  transform: none;
+  opacity: 0;
+}
+
+.cylinder-stage[data-flat] .project-card[data-active] {
+  opacity: 1;
+}
+
+.cylinder-stage[data-flat] .project-image-wrap > img,
+.collection-page .project-image-wrap.is-travelling > img {
+  opacity: 1;
+}
+
+.project-image-wrap.is-travelling .cylinder-print {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.cylinder-card-action {
+  position: absolute;
+  top: calc(100% + 9px);
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 5px 12px 5px 15px;
+  color: #f9faff;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 70%);
+  font-size: 0.78rem;
+  font-weight: 645;
+  opacity: 0;
+  transform: translateZ(4px);
+  transition: opacity 150ms ease, background-color 170ms ease;
+}
+
+.project-card[data-active] .cylinder-card-action {
+  opacity: 1;
+}
+
+.project-card:is(:hover, :focus-visible) .cylinder-card-action {
+  --glass-fallback: #5b506b;
+  --glass-tint: rgb(124 105 145 / 72%);
+  color: #fff;
+}
+
+.cylinder-card-action .arrow {
+  width: 19px;
+  height: 19px;
+}
+
+.cylinder-gesture {
+  --cylinder-gesture-inset: 15px;
+  position: absolute;
+  z-index: 1;
+  bottom: calc(var(--cylinder-bottom-bleed) + var(--cylinder-gesture-inset));
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  translate: -50% 0;
+  color: var(--collection-muted);
+  font-size: 0.75rem;
+  font-weight: 520;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.cylinder-gesture svg {
+  flex-shrink: 0;
+  color: var(--collection-accent);
+}
+
+.cylinder-gesture-pointer {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cylinder-gesture-touch {
+    display: none;
+  }
+
+  .cylinder-gesture-pointer {
+    display: inline;
+  }
+}
+
+.cylinder-caption {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  justify-content: space-between;
+  gap: 16px 32px;
+  min-height: 142px;
+  padding-block: var(--cylinder-caption-padding);
+  border-bottom: 1px solid var(--line);
+}
+
+.cylinder-meta {
+  color: var(--collection-accent);
+  font-size: 0.78rem;
+  font-weight: 635;
+}
+
+.cylinder-meta span {
+  margin-inline: 3px;
+}
+
+.cylinder-project h2 {
+  margin: 5px 0;
+  font-size: clamp(1.8rem, 3.4vw, 3.35rem);
+  font-weight: 465;
+  line-height: 1.04;
+  letter-spacing: -0.065em;
+  overflow-wrap: anywhere;
+}
+
+.cylinder-subtitle {
+  color: var(--collection-muted);
+  font-size: 0.91rem;
+  line-height: 1.45;
+}
+
+.cylinder-navigation {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cylinder-count {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 9px;
+  color: var(--collection-muted);
+  font-size: 0.81rem;
+  font-weight: 540;
+  font-variant-numeric: tabular-nums;
+}
+
+.cylinder-count > span:first-child {
+  color: var(--paper);
+  font-weight: 690;
+}
+
+.cylinder-count-line {
+  width: clamp(13px, 2.3vw, 32px);
+  height: 1px;
+  background: var(--collection-border);
+}
+
+.cylinder-navigation button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border: 0;
+  color: #f9faff;
+  transition: background-color 170ms ease, color 170ms ease;
+}
+
+.cylinder-navigation button:is(:hover, :focus-visible) {
+  --glass-fallback: #5b506b;
+  --glass-tint: rgb(124 105 145 / 72%);
+  color: #fff;
+}
+
+.cylinder-navigation button .arrow {
+  width: 21px;
+  height: 21px;
+}
+
+.collection-page .collection-outro {
+  margin-top: clamp(32px, 6vw, 76px);
+  padding-top: 0;
+  border-top: 0;
+}
+
+@media (max-width: 720px) {
+  .collection-toolbar {
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    padding-block: 10px;
+  }
+
+  .collection-page .project-filters {
+    gap: 2px;
+    padding: 3px;
+  }
+
+  .collection-page .project-filters button {
+    min-width: 44px;
+    padding-inline: clamp(5px, 1.8vw, 12px);
+    font-size: 0.75rem;
+  }
+
+  .collection-total {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .cylinder-stage {
+    --cylinder-stage-height: clamp(278px, calc(75vw + 30px), 482px);
+    margin-inline: calc(var(--gutter) * -0.5);
+  }
+
+  .cylinder-perspective {
+    --orbit-width-limit: min(74cqw, 500px);
+    --orbit-corner: 6px;
+    --orbit-step: 31cqw;
+    --orbit-shrink: 0.44;
+    --orbit-vertical-spread: 1.26;
+    --orbit-logo-size: 0.57;
+  }
+
+  .cylinder-card-action {
+    min-height: 33px;
+    padding: 4px 8px 4px 10px;
+    font-size: 0.69rem;
+  }
+
+  .cylinder-gesture {
+    --cylinder-gesture-inset: 11px;
+  }
+
+  .cylinder-navigation button {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (max-width: 500px) {
+  .cylinder-caption {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 184px;
+    gap: 13px;
+  }
+
+  .cylinder-navigation {
+    justify-content: flex-end;
+  }
+
+  .cylinder-count {
+    margin-right: auto;
+  }
+}
+
+@media (max-width: 360px) {
+  .collection-page .project-filters {
+    --glass-radius: 26px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+

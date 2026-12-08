@@ -1,0 +1,81 @@
+.optical-scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 280px;
+  isolation: isolate;
+}
+
+.optical-scene--contact {
+  pointer-events: none;
+}
+
+.optical-scene canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+}
+
+.optical-scene--hero canvas {
+  touch-action: pan-y pinch-zoom;
+}
+
+.optical-scene-fallback {
+  position: absolute;
+  inset: 8% 7%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.optical-scene-fallback img {
+  width: min(68%, 620px);
+  max-height: 85%;
+  object-fit: contain;
+  border: 1px solid rgb(211 226 240 / 35%);
+  box-shadow: 0 0 70px rgb(151 183 209 / 9%);
+}
+
+.optical-scene-fallback--hero {
+  left: 38%;
+}
+
+.optical-scene-fallback--hero img {
+  width: 82%;
+  height: auto;
+  aspect-ratio: 1.15;
+  object-fit: cover;
+  object-position: center top;
+  clip-path: polygon(25% 0, 75% 0, 100% 31%, 50% 100%, 0 31%);
+  border-radius: 0;
+  filter: saturate(0.35) brightness(0.7);
+  transform: rotate(-9deg);
+  border: 2px solid rgb(220 234 246 / 65%);
+  box-shadow:
+    inset 0 0 30px rgb(255 255 255 / 25%),
+    5px 2px 18px rgb(177 203 227 / 20%);
+}
+
+.optical-scene-fallback-crystal {
+  width: min(64%, 290px);
+  aspect-ratio: 1;
+  background: conic-gradient(
+    from 22deg,
+    #101721,
+    #8194a4,
+    #151e29,
+    #d6e1ec,
+    #243240,
+    #0c1017,
+    #9ca9b9,
+    #101721
+  );
+  clip-path: polygon(50% 0, 97% 25%, 83% 82%, 50% 100%, 6% 75%, 0 28%);
+}
+
+@media (max-width: 700px) {
+  .optical-scene-fallback--hero {
+    left: 7%;
+  }
+}
