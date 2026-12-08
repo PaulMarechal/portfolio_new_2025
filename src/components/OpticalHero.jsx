@@ -48,6 +48,9 @@ function createGemstone() {
     "position",
     new THREE.Float32BufferAttribute(positions, 3),
   );
+  // Drei's refraction material converts its input to non-indexed triangles.
+  // Keep a separate vertex per corner so indexing preserves the flat cuts.
+  geometry.setIndex(Array.from({ length: positions.length / 3 }, (_, i) => i));
   geometry.computeVertexNormals();
   return geometry;
 }

@@ -5,7 +5,6 @@ import { projects } from "../data/projects";
 import GlassRefraction from "./GlassRefraction";
 import Header from "./Header";
 import ProjectShowcase, { ScreenshotDepth } from "./ProjectShowcase";
-import { ScreenshotCaption } from "./ScreenshotLoop";
 import {
   animateProject,
   Arrow,
@@ -52,7 +51,6 @@ function ProjectVisual({ project }) {
       data-parallax-opening={cover ? undefined : true}
     >
       {cover ? <ScreenshotDepth depth={14} opening>{picture}</ScreenshotDepth> : picture}
-      {cover && <ScreenshotCaption image={cover.image} label={cover.label} />}
     </figure>
   );
 }
@@ -61,7 +59,6 @@ function ProjectDesign({ design, tags }) {
   return (
     <section className="detail-design" id="detail-design" data-project-chapter>
       <header className="detail-design-heading">
-        <p className="detail-chapter-label">{design.period}</p>
         <h2 className="detail-section-title" tabIndex={-1}>
           Identité visuelle
         </h2>
@@ -73,10 +70,13 @@ function ProjectDesign({ design, tags }) {
           <dl className="detail-type-grid">
             {design.typography.map(({ use, name, type, family }) => (
               <div key={name}>
-                <dt>{name}</dt>
+                <dt><span>{name}</span><span className="detail-type-kind">{type}</span></dt>
                 <dd>
-                  {family && <span className="detail-type-sample" style={{ fontFamily: family }} aria-hidden="true">Aa</span>}
-                  <span className="detail-type-caption">{type} · {use}</span>
+                  {family && <>
+                    <span className="detail-type-sample" style={{ fontFamily: family }} aria-hidden="true">Aa</span>
+                    <span className="detail-type-alphabet" style={{ fontFamily: family }} aria-hidden="true">abcdefghijklm<br />nopqrstuvwxyz<br />0123456789</span>
+                  </>}
+                  <span className="detail-type-caption">{use}</span>
                 </dd>
               </div>
             ))}
@@ -89,8 +89,8 @@ function ProjectDesign({ design, tags }) {
           <ul className="detail-swatches">
             {design.colors.map(({ name, hex, ink }) => (
               <li key={hex} style={{ backgroundColor: hex, color: ink }}>
-                <strong>{name}</strong>
                 <code>{hex}</code>
+                <strong>{name}</strong>
               </li>
             ))}
           </ul>
@@ -101,8 +101,8 @@ function ProjectDesign({ design, tags }) {
           <dl>
             {(design.technologies ?? [{ use: "Outils et technologies", names: tags }]).map(({ use, names }) => (
               <div key={use}>
-                <dt>{use}</dt>
-                <dd>{names.join(" · ")}</dd>
+                <dt className={design.technologies ? undefined : "sr-only"}>{use}</dt>
+                <dd>{names.map((name) => <span className="detail-technology-tag" key={name}>{name}</span>)}</dd>
               </div>
             ))}
           </dl>
@@ -162,6 +162,7 @@ function ProjectMinimap({ chapters, scroll }) {
     const header = dialog.querySelector(".project-site-header");
     const article = viewport.firstElementChild;
     const sections = [...article.querySelectorAll("[data-project-chapter]")];
+    const identity = sections.find((section) => section.id === "detail-design");
     const panels = [...article.querySelectorAll("[data-project-parallax], [data-project-depth]")].map((panel) => {
       const framed = panel.hasAttribute("data-project-depth");
       return {
@@ -209,6 +210,12 @@ function ProjectMinimap({ chapters, scroll }) {
       });
       const progress = range > 0 ? Math.min(1, Math.max(0, top / range)) : 0;
       dialog.style.setProperty("--detail-progress", progress);
+      dialog.dataset.projectChapter = current.id;
+      const navigationRect = surface.current.getBoundingClientRect();
+      const identityRect = identity?.getBoundingClientRect();
+      const navigationCenter = navigationRect.top + navigationRect.height / 2;
+      dialog.dataset.projectControls = identityRect && navigationCenter >= identityRect.top
+        && navigationCenter <= identityRect.bottom ? "light" : "dark";
       setActive(current.id);
     };
     const schedule = () => {
@@ -228,6 +235,8 @@ function ProjectMinimap({ chapters, scroll }) {
       window.removeEventListener("resize", schedule);
       motion.removeEventListener("change", schedule);
       observer?.disconnect();
+      delete dialog.dataset.projectChapter;
+      delete dialog.dataset.projectControls;
     };
   }, [chapters, scroll]);
 
@@ -405,16 +414,15 @@ export default function ProjectDetail({ project, background }) {
               <div className="detail-opening">
                 <div className="detail-hero">
                   <p className="detail-project-meta">
-                    {project.category} <span aria-hidden="true">/</span>{" "}
                     {showcase?.period || project.year || "Archive"}
                   </p>
                   <h1 className="detail-title" id="project-dialog-title" ref={heading} tabIndex={-1}>
                     {project.title}
                   </h1>
                   <div className="detail-opening-intro">
-                    <p className="detail-subtitle">{project.subtitle}</p>
+                    <p className="detail-introduction">{project.description}</p>
                     {projectUrl && (
-                      <a className="text-link" href={projectUrl} target="_blank" rel="noreferrer">
+                      <a className="text-link detail-visit" href={projectUrl} target="_blank" rel="noreferrer">
                         {showcase ? "Voir le site actuel" : project.id === "aerobay" ? "Voir la refonte" : "Visiter le site"}
                       </a>
                     )}
@@ -422,11 +430,6 @@ export default function ProjectDetail({ project, background }) {
                 </div>
                 <ProjectVisual project={project} />
               </div>
-              {!showcase && (
-                <div className="project-tags detail-hero-caption">
-                  {project.tags.map((tag) => <span key={tag}>{tag}</span>)}
-                </div>
-              )}
             </header>
             {(hasGallery || project.video) && <ProjectShowcase project={project} />}
             <section className="detail-story" id="detail-story" data-project-chapter>
@@ -434,26 +437,27 @@ export default function ProjectDetail({ project, background }) {
                 <h2 className="detail-chapter-label" tabIndex={-1}>Le projet</h2>
                 <div className="detail-summary">
                   <h3>{project.headline}</h3>
-                  <p>{project.description}</p>
                 </div>
               </div>
               <div className="detail-sections">
-                <div>
+                <div className="detail-story-context">
                   <h3>Le point de départ</h3>
-                  <p>{project.context}</p>
+                  <div className="detail-section-copy"><p>{project.context}</p></div>
                 </div>
-                <div>
+                <div className="detail-story-contribution">
                   <h3>Mon intervention</h3>
-                  {project.role && <p className="detail-role">{project.role}</p>}
-                  <ul>
-                    {project.contribution.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
+                  <div className="detail-section-copy">
+                    {project.role && <p className="detail-role">{project.role}</p>}
+                    <ul>
+                      {project.contribution.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
-                <div>
+                <div className="detail-story-outcome">
                   <h3>Le résultat</h3>
-                  <p>{project.outcome}</p>
+                  <div className="detail-section-copy"><p>{project.outcome}</p></div>
                 </div>
               </div>
             </section>

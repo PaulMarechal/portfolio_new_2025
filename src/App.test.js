@@ -469,7 +469,7 @@ test("archives remain readable without linking to unavailable project websites",
   expect(
     container.querySelector('.project-detail-heading a[target="_blank"]'),
   ).toBeNull();
-  expect(container.querySelector(".detail-lead").textContent).toContain(
+  expect(container.querySelector(".detail-introduction").textContent).toContain(
     archived.description,
   );
 });
@@ -497,14 +497,15 @@ test("the chapter buttons focus the section and respect reduced motion", async (
   expect(window.scrollTo).not.toHaveBeenCalled();
 });
 
-test.each(projects)("the $title detail has a reachable chapter with an enlargeable capture", async (project) => {
+test.each(projects)("the $title detail has a reachable capture chapter without enlargement links", async (project) => {
   await renderAt(`/projets/${project.id}`);
   const media = container.querySelector("#detail-media");
   expect(button("Captures").getAttribute("aria-controls")).toBe(media.id);
-  expect(media.querySelector('a[aria-label^="Agrandir la capture"]')).not.toBeNull();
+  expect(media.querySelector("img")).not.toBeNull();
+  expect(media.querySelector('a[aria-label^="Agrandir la capture"]')).toBeNull();
 });
 
-test("the screenshot gallery loops with the caption and enlargement link in sync", async () => {
+test("the screenshot gallery loops with its accessible description in sync", async () => {
   const matchMedia = window.matchMedia;
   jest.spyOn(window, "matchMedia").mockImplementation((query) => ({
     ...matchMedia(query),
@@ -516,22 +517,19 @@ test("the screenshot gallery loops with the caption and enlargement link in sync
 
   const gallery = container.querySelector(".detail-screenshot-loop");
   const viewport = gallery.querySelector(".detail-loop-viewport");
-  const label = () => gallery.querySelector("figcaption span").textContent;
+  const label = () => gallery.querySelector('[aria-live="polite"]').textContent;
   const paint = async () => act(async () => {
     await new Promise((resolve) => requestAnimationFrame(resolve));
   });
-  expect(label()).toBe("Accueil 2026 · Ordinateur");
-  expect(gallery.querySelector("figcaption a").getAttribute("href"))
-    .toContain("/sophie-marechal/couverture.webp");
+  expect(label()).toContain("Accueil 2026 · Ordinateur");
+  expect(gallery.querySelector("figcaption")).toBeNull();
 
   await click(button("Capture précédente"));
   await paint();
-  expect(label()).toBe("Compétences · Mobile");
-  expect(gallery.querySelector("figcaption a").getAttribute("href"))
-    .toContain("sophie-refonte-competences-mobile.webp");
+  expect(label()).toContain("Compétences · Mobile");
   await click(button("Capture suivante"));
   await paint();
-  expect(label()).toBe("Accueil 2026 · Ordinateur");
+  expect(label()).toContain("Accueil 2026 · Ordinateur");
 
   const wheel = (deltaY, options = {}) => {
     const event = new WheelEvent("wheel", { deltaY, bubbles: true, cancelable: true, ...options });
@@ -551,9 +549,7 @@ test("the screenshot gallery loops with the caption and enlargement link in sync
   expect(firstSlide.style.getPropertyValue("--detail-loop-x")).toBe(shifted);
   expect(wheel(900)).toBe(true);
   await paint();
-  expect(label()).toBe("Accueil 2025 · Ordinateur");
-  expect(gallery.querySelector("figcaption a").getAttribute("href"))
-    .toContain("sophiemarechal_avocat.webp");
+  expect(label()).toContain("Accueil 2025 · Ordinateur");
 
   const escape = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
   await act(async () => document.activeElement.dispatchEvent(escape));
@@ -562,7 +558,7 @@ test("the screenshot gallery loops with the caption and enlargement link in sync
   viewport.dispatchEvent(new MouseEvent("pointerleave"));
   expect(wheel(900)).toBe(true);
   await paint();
-  expect(label()).toBe("Compétences · Ordinateur");
+  expect(label()).toContain("Compétences · Ordinateur");
 
   // The 2025 capture already belongs to this gallery; do not repeat it below.
   expect(container.querySelector("#detail-media details")).toBeNull();
@@ -592,7 +588,7 @@ test("the capture scene waits until visible while its navigation already works",
   }
 });
 
-test("cover starts aligned with the opening snapshot, then moves with scroll independently of its caption", async () => {
+test("cover starts aligned with the opening snapshot, then moves with scroll", async () => {
   const matchMedia = window.matchMedia;
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   jest.spyOn(window, "matchMedia").mockImplementation((query) =>
@@ -607,7 +603,7 @@ test("cover starts aligned with the opening snapshot, then moves with scroll ind
     const top = 570 - viewport.scrollTop;
     return { top, bottom: top + 200, height: 200 };
   };
-  expect(frame.nextElementSibling.tagName).toBe("FIGCAPTION");
+  expect(frame.closest(".detail-cover").querySelector("figcaption")).toBeNull();
 
   const scrollTo = async (top) => {
     await act(async () => {

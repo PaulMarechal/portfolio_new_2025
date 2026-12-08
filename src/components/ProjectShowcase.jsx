@@ -1,5 +1,6 @@
 import React from "react";
-import ScreenshotLoop, { ScreenshotCaption } from "./ScreenshotLoop";
+import { IconChevronDown } from "@tabler/icons-react";
+import ScreenshotLoop from "./ScreenshotLoop";
 import "./project-showcase.css";
 
 export function ScreenshotDepth({ depth, opening = false, children }) {
@@ -11,11 +12,10 @@ export function ScreenshotDepth({ depth, opening = false, children }) {
 }
 
 function Screenshot({ shot }) {
-  const { image, alt, label, width, height } = shot;
+  const { image, alt, width, height } = shot;
   return (
     <figure className="detail-showcase-shot">
       <img src={image} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
-      <ScreenshotCaption image={image} label={label} />
     </figure>
   );
 }
@@ -35,7 +35,6 @@ export default function ProjectShowcase({ project }) {
         <h2 className="detail-section-title" tabIndex={-1}>
           {shots.length ? project.galleryTitle ?? "Captures du projet" : "L’expérience en mouvement"}
         </h2>
-        {project.galleryIntro && <p>{project.galleryIntro}</p>}
       </header>
       {video && (
         <video controls playsInline preload="none" poster={project.image} aria-label={`Démonstration de ${project.title}`}>
@@ -52,7 +51,11 @@ export default function ProjectShowcase({ project }) {
       )}
       {project.archiveGallery?.length > 0 && (
         <details className="detail-showcase-archive">
-          <summary>Versions précédentes · {project.archiveGallery.length} captures</summary>
+          <summary>
+            <span>Version{project.archiveGallery.length > 1 ? "s" : ""} précédente{project.archiveGallery.length > 1 ? "s" : ""}</span>
+            <span className="detail-archive-count">{project.archiveGallery.length} capture{project.archiveGallery.length > 1 ? "s" : ""}</span>
+            <IconChevronDown className="detail-archive-chevron" size={20} stroke={1.5} aria-hidden="true" />
+          </summary>
           {project.archiveGallery.map((shot) => <Screenshot key={shot.image} shot={shot} />)}
         </details>
       )}

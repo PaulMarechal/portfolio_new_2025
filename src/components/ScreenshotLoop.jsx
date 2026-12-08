@@ -1,24 +1,7 @@
 import React, { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { IconChevronLeft, IconChevronRight, IconMaximize } from "@tabler/icons-react";
+import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import { wrapProjectIndex } from "./galleryPosition";
 import { layoutScreenshots, screenshotTrackPosition } from "./screenshotDimensions";
-
-export function ScreenshotCaption({ image, label }) {
-  return (
-    <figcaption className="detail-screenshot-caption">
-      <span>{label}</span>
-      <a
-        href={image}
-        target="_blank"
-        rel="noreferrer"
-        aria-label={`Agrandir la capture — ${label} (nouvel onglet)`}
-        title="Agrandir la capture"
-      >
-        <IconMaximize size={17} stroke={1.4} aria-hidden="true" />
-      </a>
-    </figcaption>
-  );
-}
 
 const clamp = (value, limit) => Math.max(-limit, Math.min(limit, value));
 const ScreenshotScene = lazy(() => import("./ScreenshotScene"));
@@ -255,7 +238,7 @@ export default function ScreenshotLoop({ shots }) {
         </div>}
       </div>
       <div className="detail-loop-controls">
-        <p id="detail-loop-help">Molette ou glissement. Échap pour quitter la galerie.</p>
+        <p id="detail-loop-help" className="sr-only">Molette ou glissement. Échap pour quitter la galerie.</p>
         <div>
           <button type="button" aria-label="Capture précédente" onClick={() => step.current?.(-1)}>
             <IconChevronLeft size={20} stroke={1.5} aria-hidden="true" />
@@ -267,7 +250,6 @@ export default function ScreenshotLoop({ shots }) {
         </div>
       </div>
       <span className="sr-only" aria-live="polite">{active.label}{active.alt ? `. ${active.alt}` : ""}</span>
-      <ScreenshotCaption image={active.image} label={active.label} />
     </figure>
   );
 }

@@ -1,6 +1,5 @@
 import { useEffect, useMemo } from "react";
-import { useThree } from "@react-three/fiber";
-import { useTexture } from "@react-three/drei/core/Texture";
+import { useLoader, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 
 const PANEL_POSITIONS = [
@@ -45,7 +44,9 @@ export default function useProjectReflectionEnvironment(projects, mobile) {
         ),
     [projects, mobile],
   );
-  const sources = useTexture(images);
+  // These images are only drawn into the atlas on the CPU. useTexture would
+  // also upload every source to this renderer, duplicating GPU memory/work.
+  const sources = useLoader(THREE.TextureLoader, images);
   const resources = useMemo(() => {
     const size = mobile ? 1536 : 3072;
     const canvas = document.createElement("canvas");

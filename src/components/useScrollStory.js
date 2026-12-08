@@ -17,8 +17,11 @@ export default function useScrollStory(reducedMotion) {
       const height = window.innerHeight;
       let nearest = sections[0]?.dataset.chapter;
       let distance = Infinity;
-      for (const section of sections) {
-        const rect = section.getBoundingClientRect();
+      // Read all bounds before changing styles to avoid repeated layout flushes.
+      const bounds = sections.map((section) => section.getBoundingClientRect());
+      const root = home.getBoundingClientRect();
+      sections.forEach((section, index) => {
+        const rect = bounds[index];
         const progress = reducedMotion
           ? 1
           : clamp((height - rect.top) / (height * 0.8));
@@ -44,8 +47,7 @@ export default function useScrollStory(reducedMotion) {
             ? 0
             : clamp((height * 0.22 - rect.bottom) / (height * 0.65));
         }
-      }
-      const root = home.getBoundingClientRect();
+      });
       const pageProgress = clamp(-root.top / Math.max(1, root.height - height));
       home.style.setProperty("--page-progress", pageProgress.toFixed(4));
       setChapter((current) => (current === nearest ? current : nearest));
